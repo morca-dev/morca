@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.48.0 - 2026-11-29
+
+- **Worker groups in morca.toml**: a pipeline may declare `[pipelines.<name>.groups.<group>]` with `workers`, `gpus`, `cpus` and `memory_gb`, which `register` checks, records and `morca config show` lists, but nothing uses yet; `env` can no longer set `DISTA_TOKEN`, `DISTA_PORT` or `DISTA_GROUP`, and migration 70 is additive. (#606)
+
+- **GPUs on hosts and in grants**: `morca worker` counts its host's GPUs at start (`MORCA_HOST_GPUS`, else `nvidia-smi`) and reports them, which the host's page shows; on a host with GPUs a run granted none gets `MORCA_GRANT_GPUS` and `CUDA_VISIBLE_DEVICES` empty, `env` can no longer set either, and migration 71 is additive. (#608)
+
+- **Members by group on pools**: a run of a pool-placed pipeline with worker groups spreads over the pool's advertising workers and gets each group's MAX of members, each started with `DISTA_GROUP` and its group's size and GPUs, with hosts with GPUs kept for the groups that need them; migration 72 is additive. (#609)
+
+- **Demand per group on pools**: a pool run's members of each kind (no group, and each group) now start at the kind's MIN and grow by its dista head's demand when the head's worker reports it (every `MORCA_SCALE_REPORT_SECONDS`), which changes `workers = "MIN..MAX"` on a pool from asking MAX at once; with reporting off (`0`) or an older head worker a range still asks MAX, and migration 73 is additive. (#610)
+
+- **Draining members and GPU machines on pools**: a pool run's idle members are now drained mid-run with dista's drain, down to each kind's MIN, a pool's new `gpu_machines` grow and shrink for the groups that ask for GPUs apart from its `machines`, and a host with GPUs defers to one without for `MORCA_GPU_DEFER_SECONDS` (60) at most; migration 74 is additive. (#612)
+
+- **Worker groups off pools**: the local runner, `control` and Kubernetes start each group's MAX of workers (GPUs from the scheduler's host, or `nvidia.com/gpu` on Kubernetes), every provider builds its dista environment through one contract, and `ec2` warns that it ignores groups. (#613)
+
 ## 0.47.0 - 2026-11-27
 
 - **dista 0.7.0:** morca builds on dista 0.7.0, which adds `rt.wait`, streamed results, worker groups and `dista.flow`; nothing in morca uses them yet. (#605)
