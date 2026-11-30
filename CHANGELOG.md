@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.49.0 - 2026-11-30
+
+- **dista 0.8.0:** morca builds on dista 0.8.0, which adds keyed partitions to flows (`Partition` and `Reduce`); nothing in morca uses them yet. (#615)
+
 ## 0.48.0 - 2026-11-29
 
 - **Worker groups in morca.toml**: a pipeline may declare `[pipelines.<name>.groups.<group>]` with `workers`, `gpus`, `cpus` and `memory_gb`, which `register` checks, records and `morca config show` lists, but nothing uses yet; `env` can no longer set `DISTA_TOKEN`, `DISTA_PORT` or `DISTA_GROUP`, and migration 70 is additive. (#606)
