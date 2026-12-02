@@ -159,13 +159,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 9e16e040ba727abbb145c6ef8c5fa04318ad691d
+          ref: 1e151092fbb049f4ffff82b269bf4bbfecb1936d
           path: dista.mojo
       # So does k8s, the scheduler's Kubernetes client.
       - uses: actions/checkout@v4
         with:
           repository: magmalake/k8s.mojo
-          ref: ad5268decc0482b000aaa0f7a49d472105313095
+          ref: 59934a833029f8547cbf22c8768d200023cd615b
           path: k8s.mojo
 
       # Off before setup-pixi restores rattler's git cache: git's
@@ -461,7 +461,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 9e16e040ba727abbb145c6ef8c5fa04318ad691d
+          ref: 1e151092fbb049f4ffff82b269bf4bbfecb1936d
           path: dista.mojo
       # Off before setup-pixi restores rattler's git cache: git's
       # background maintenance in a cached repo races its
@@ -579,43 +579,43 @@ jobs:
         with:
           path: morca
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 9e16e040ba727abbb145c6ef8c5fa04318ad691d, path: dista.mojo}
+        with: {repository: morca-dev/dista, ref: 1e151092fbb049f4ffff82b269bf4bbfecb1936d, path: dista.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/k8s.mojo, ref: ad5268decc0482b000aaa0f7a49d472105313095, path: k8s.mojo}
+        with: {repository: magmalake/k8s.mojo, ref: 59934a833029f8547cbf22c8768d200023cd615b, path: k8s.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/memory-region.mojo, ref: 47d27fe59d112180bbd5fc21354ceb3a0c4f9c80, path: memory-region.mojo}
+        with: {repository: magmalake/memory-region.mojo, ref: cbf7f6ab22f8882c210e9f66c04154d74f9257b7, path: memory-region.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/arrow-mlake.mojo, ref: f6f0007004abc48ab910f10fc72378f35bd9bdb6, path: arrow-mlake.mojo}
+        with: {repository: magmalake/arrow-mlake.mojo, ref: 7e8bc3d59553094935046abb0ff18b1235e61416, path: arrow-mlake.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/parquet.mojo, ref: 3d1e5c103ec69862b78b083e88b651fd2108d9a3, path: parquet.mojo}
+        with: {repository: magmalake/parquet.mojo, ref: 26b1ab4344e7b1f6f71c8927c8c7d795fadcca02, path: parquet.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 787ec3c83064292db5b563d689095e859c8b86de, path: iceberg.mojo}
+        with: {repository: magmalake/iceberg.mojo, ref: c7ac39fd35af17efd4b7116571b3ed666f326b4c, path: iceberg.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/threads.mojo, ref: 281983554c4d88e84279ff67360b8a55f2f35d09, path: threads.mojo}
+        with: {repository: magmalake/threads.mojo, ref: ab965180c3d6f54c6a371e794b7a782c00fe12d6, path: threads.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/thrift.mojo, ref: 8a94af587abb15a922cf9cea6d7a91e3fbf9778a, path: thrift.mojo}
+        with: {repository: magmalake/thrift.mojo, ref: 3058a9da69e932ed8aac92bc8bdf61a6da52dec3, path: thrift.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/hashes.mojo, ref: fdb52f7c13e958c8a290061709574f939922e25a, path: hashes.mojo}
+        with: {repository: magmalake/hashes.mojo, ref: 0563a829a67e9b88b4205c7a6b653dff6b15cb02, path: hashes.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/snappy.mojo, ref: e9a28050e014c7e29bf26cca59a0d129c92dfff2, path: snappy.mojo}
+        with: {repository: magmalake/snappy.mojo, ref: 727ea6ede97a19abc991efa34eaed0851848bfc1, path: snappy.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/deflate.mojo, ref: 1a3b3e94af8a6097c49368a33e846283d755832e, path: deflate.mojo}
+        with: {repository: magmalake/deflate.mojo, ref: dbc9afb3ef015ce0b8532878747697939b6583e1, path: deflate.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/avro.mojo, ref: d527313837343058bb9431e987f71b180f131b61, path: avro.mojo}
+        with: {repository: magmalake/avro.mojo, ref: 61ec62b368a53e3dde6630c526781132de78531e, path: avro.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/roaring.mojo, ref: 0bdacf6c87db18ca9ec915f834334ff27a7b1841, path: roaring.mojo}
+        with: {repository: magmalake/roaring.mojo, ref: 9507325d3985be56ce09e4b0a70111c689163686, path: roaring.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: d14f5287439a946606d77ec70beed57442354ed3, path: objectstore.mojo}
+        with: {repository: magmalake/objectstore.mojo, ref: 82437628bdfb9e090b034a72bab240d2ea4bc27c, path: objectstore.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/zstd.mojo, ref: 2c978c8de9bbfa1975d7d6c0c370ae3adb4ba008, path: zstd.mojo}
+        with: {repository: magmalake/zstd.mojo, ref: eb95f95d69e72f32bcf667ce3b52d2956e483df6, path: zstd.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/lz4.mojo, ref: 0fe5455c8c016a0fa9541bb86a1ac04d83dce382, path: lz4.mojo}
+        with: {repository: magmalake/lz4.mojo, ref: 3a055646ad0b204f2c2e6cc9f5a9add217996bf1, path: lz4.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/brotli.mojo, ref: def9ac5fa6cde0b9e12c20994a5ae971b946b885, path: brotli.mojo}
+        with: {repository: magmalake/brotli.mojo, ref: 3a20dd9ec1822b43d1bf3e1b22792c3200a74b63, path: brotli.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/sqlite.mojo, ref: c36b98dab0990c5a753cf8280985cd19520dabbf, path: sqlite.mojo}
+        with: {repository: magmalake/sqlite.mojo, ref: 0f272eb3a41ad5df0c3bcd85f18ce50133504027, path: sqlite.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/postgres.mojo, ref: b35cac279a45d8d34a4d525f0ec2c44c0e635faa, path: postgres.mojo}
+        with: {repository: magmalake/postgres.mojo, ref: 260cf238087c8419515db9b8858ae2c562ee88dd, path: postgres.mojo}
       # Off before setup-pixi restores rattler's git cache: git's
       # background maintenance in a cached repo races its
       # `git clone --local` (mojo-census#135).
@@ -677,43 +677,43 @@ jobs:
           path: morca
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 9e16e040ba727abbb145c6ef8c5fa04318ad691d, path: dista.mojo, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 1e151092fbb049f4ffff82b269bf4bbfecb1936d, path: dista.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/k8s.mojo, ref: ad5268decc0482b000aaa0f7a49d472105313095, path: k8s.mojo, persist-credentials: false}
+        with: {repository: magmalake/k8s.mojo, ref: 59934a833029f8547cbf22c8768d200023cd615b, path: k8s.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/memory-region.mojo, ref: 47d27fe59d112180bbd5fc21354ceb3a0c4f9c80, path: memory-region.mojo, persist-credentials: false}
+        with: {repository: magmalake/memory-region.mojo, ref: cbf7f6ab22f8882c210e9f66c04154d74f9257b7, path: memory-region.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/arrow-mlake.mojo, ref: f6f0007004abc48ab910f10fc72378f35bd9bdb6, path: arrow-mlake.mojo, persist-credentials: false}
+        with: {repository: magmalake/arrow-mlake.mojo, ref: 7e8bc3d59553094935046abb0ff18b1235e61416, path: arrow-mlake.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/parquet.mojo, ref: 3d1e5c103ec69862b78b083e88b651fd2108d9a3, path: parquet.mojo, persist-credentials: false}
+        with: {repository: magmalake/parquet.mojo, ref: 26b1ab4344e7b1f6f71c8927c8c7d795fadcca02, path: parquet.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 787ec3c83064292db5b563d689095e859c8b86de, path: iceberg.mojo, persist-credentials: false}
+        with: {repository: magmalake/iceberg.mojo, ref: c7ac39fd35af17efd4b7116571b3ed666f326b4c, path: iceberg.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/threads.mojo, ref: 281983554c4d88e84279ff67360b8a55f2f35d09, path: threads.mojo, persist-credentials: false}
+        with: {repository: magmalake/threads.mojo, ref: ab965180c3d6f54c6a371e794b7a782c00fe12d6, path: threads.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/thrift.mojo, ref: 8a94af587abb15a922cf9cea6d7a91e3fbf9778a, path: thrift.mojo, persist-credentials: false}
+        with: {repository: magmalake/thrift.mojo, ref: 3058a9da69e932ed8aac92bc8bdf61a6da52dec3, path: thrift.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/hashes.mojo, ref: fdb52f7c13e958c8a290061709574f939922e25a, path: hashes.mojo, persist-credentials: false}
+        with: {repository: magmalake/hashes.mojo, ref: 0563a829a67e9b88b4205c7a6b653dff6b15cb02, path: hashes.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/snappy.mojo, ref: e9a28050e014c7e29bf26cca59a0d129c92dfff2, path: snappy.mojo, persist-credentials: false}
+        with: {repository: magmalake/snappy.mojo, ref: 727ea6ede97a19abc991efa34eaed0851848bfc1, path: snappy.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/deflate.mojo, ref: 1a3b3e94af8a6097c49368a33e846283d755832e, path: deflate.mojo, persist-credentials: false}
+        with: {repository: magmalake/deflate.mojo, ref: dbc9afb3ef015ce0b8532878747697939b6583e1, path: deflate.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/avro.mojo, ref: d527313837343058bb9431e987f71b180f131b61, path: avro.mojo, persist-credentials: false}
+        with: {repository: magmalake/avro.mojo, ref: 61ec62b368a53e3dde6630c526781132de78531e, path: avro.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/roaring.mojo, ref: 0bdacf6c87db18ca9ec915f834334ff27a7b1841, path: roaring.mojo, persist-credentials: false}
+        with: {repository: magmalake/roaring.mojo, ref: 9507325d3985be56ce09e4b0a70111c689163686, path: roaring.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: d14f5287439a946606d77ec70beed57442354ed3, path: objectstore.mojo, persist-credentials: false}
+        with: {repository: magmalake/objectstore.mojo, ref: 82437628bdfb9e090b034a72bab240d2ea4bc27c, path: objectstore.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/zstd.mojo, ref: 2c978c8de9bbfa1975d7d6c0c370ae3adb4ba008, path: zstd.mojo, persist-credentials: false}
+        with: {repository: magmalake/zstd.mojo, ref: eb95f95d69e72f32bcf667ce3b52d2956e483df6, path: zstd.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/lz4.mojo, ref: 0fe5455c8c016a0fa9541bb86a1ac04d83dce382, path: lz4.mojo, persist-credentials: false}
+        with: {repository: magmalake/lz4.mojo, ref: 3a055646ad0b204f2c2e6cc9f5a9add217996bf1, path: lz4.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/brotli.mojo, ref: def9ac5fa6cde0b9e12c20994a5ae971b946b885, path: brotli.mojo, persist-credentials: false}
+        with: {repository: magmalake/brotli.mojo, ref: 3a20dd9ec1822b43d1bf3e1b22792c3200a74b63, path: brotli.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/sqlite.mojo, ref: c36b98dab0990c5a753cf8280985cd19520dabbf, path: sqlite.mojo, persist-credentials: false}
+        with: {repository: magmalake/sqlite.mojo, ref: 0f272eb3a41ad5df0c3bcd85f18ce50133504027, path: sqlite.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/postgres.mojo, ref: b35cac279a45d8d34a4d525f0ec2c44c0e635faa, path: postgres.mojo, persist-credentials: false}
+        with: {repository: magmalake/postgres.mojo, ref: 260cf238087c8419515db9b8858ae2c562ee88dd, path: postgres.mojo, persist-credentials: false}
       # Off before setup-pixi restores rattler's git cache: git's
       # background maintenance in a cached repo races its
       # `git clone --local` (mojo-census#135).
@@ -780,9 +780,9 @@ jobs:
           clean: false
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 9e16e040ba727abbb145c6ef8c5fa04318ad691d, path: dista.mojo, clean: true, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 1e151092fbb049f4ffff82b269bf4bbfecb1936d, path: dista.mojo, clean: true, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/k8s.mojo, ref: ad5268decc0482b000aaa0f7a49d472105313095, path: k8s.mojo, clean: true, persist-credentials: false}
+        with: {repository: magmalake/k8s.mojo, ref: 59934a833029f8547cbf22c8768d200023cd615b, path: k8s.mojo, clean: true, persist-credentials: false}
 
       - name: A clean workspace but for the pixi environment
         run: |
