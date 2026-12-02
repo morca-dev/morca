@@ -442,7 +442,7 @@ def _read_rows(t: Table, a: DataAsk, mut cache: ManifestCache) raises -> _Rows:
             r.stopped = _time_stop(a.seconds)
             break
         var got = reader.next_batch()
-        guard case .Some(b) = got else:
+        guard case .some(b) = got else:
             break
         if _bytes(b) + held > cap:
             r.stopped = _memory_stop(a.memory_mb)
@@ -584,7 +584,7 @@ def chart_json(
             stopped = _time_stop(a.seconds)
             break
         var got = reader.next_batch()
-        guard case .Some(b) = got else:
+        guard case .some(b) = got else:
             break
         var at = _batch_columns(b, read, cols)
         for i in range(b.num_rows):

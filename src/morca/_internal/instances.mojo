@@ -152,7 +152,7 @@ def overlap_refusal(mut db: State) raises -> String:
     it. Doesn't migrate."""
     var floor = migration_floor(known_migrations())
     var got = schedulers_db.overlap_state(db.conn, floor, stale_limit())
-    guard case .Some(state) = got else:
+    guard case .some(state) = got else:
         return String(
             "no scheduler instance has ever run on this database (one before",
             " MORCA_OVERLAP, or with it off, keeps none)",

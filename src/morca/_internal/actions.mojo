@@ -86,7 +86,7 @@ def start_run(
     while a live run has one of them, which a second run would run beside;
     a partition that's done is run again."""
     var p = _pipeline(db, pipeline)
-    guard case .Some(reg) = p else:
+    guard case .some(reg) = p else:
         return Outcome.no(_unregistered(pipeline))
     var texts: List[String]
     try:
@@ -135,7 +135,7 @@ def backfill_runs(
     queued too: refused until `allow_append` confirms it if the pipeline's
     steps append to what they write (`rerun_refusal`)."""
     var p = _pipeline(db, pipeline)
-    guard case .Some(reg) = p else:
+    guard case .some(reg) = p else:
         return Outcome.no(_unregistered(pipeline))
     try:
         if rerun and not allow_append:
@@ -157,7 +157,7 @@ def resume_run(mut db: State, run: Int, allow_new_code: Bool) raises -> Outcome:
     since is refused until `allow_new_code`, which the scheduler passes on
     as `--allow-new-code`."""
     var got = actions_db.resumable(db.conn, run)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return Outcome.no(String("no run ", run))
     var status = r.status
     if (
@@ -213,7 +213,7 @@ def rerun_from(
     appends to a dataset (`appending_writes`): the new run would append
     again beside what `run` committed."""
     var got = actions_db.rerunnable(db.conn, run, step)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return Outcome.no(String("no run ", run))
     var pipeline = r.pipeline
     var status = r.status
@@ -279,7 +279,7 @@ def cancel_runs(
     to be retried, over any of `keys` (a run of several keys is cancelled whole),
     or all of them for `@all`. The outcome's `queued` is how many."""
     var got = actions_db.partitioning(db.conn, pipeline)
-    guard case .Some(part) = got else:
+    guard case .some(part) = got else:
         return Outcome.no(String("no pipeline ", pipeline))
     var kind = part.kind
     var start = part.start

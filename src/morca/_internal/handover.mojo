@@ -99,7 +99,7 @@ def run_outdated(mut conn: Connection, run: Int) raises -> RunOutdated:
     """Whether `run` is outdated (`outdated_sql`); not for a run that
     isn't running."""
     var got = handover_db.outdatedness(conn, run)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return RunOutdated(False, String(), String(), String())
     var o = r.outdated
     return RunOutdated(

@@ -393,7 +393,7 @@ def system_now(mut db: State) raises -> Optional[Now]:
     """The newest minute the control instance sampled, or None if it never
     has. Check `stale()`: it may be long ago."""
     var got = system_db.newest_minute(db.conn)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return None
     return Now(
         r.age,
@@ -611,7 +611,7 @@ def _stat(
 
 def system_html(mut h: Html, now: Optional[Now], c: Charts, range: String):
     """The cards, the containers' table and the charts."""
-    guard case .Some(n) = now else:
+    guard case .some(n) = now else:
         h.raw(
             '<p class="empty">The control instance has not been sampled yet.',
             " Its sampler (<code>morca sample --cgroup ...</code>, started by",
@@ -768,7 +768,7 @@ def _series_json(s: List[Series]) -> String:
 
 
 def now_json(now: Optional[Now]) -> String:
-    guard case .Some(n) = now else:
+    guard case .some(n) = now else:
         return String("null")
     var out = String(
         '{"age_seconds": ',

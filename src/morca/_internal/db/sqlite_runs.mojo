@@ -236,7 +236,7 @@ def _run_infos(mut st: Statement) raises -> List[RunInfo]:
     var out = List[RunInfo]()
     while True:
         var r = st.step()
-        guard case .Some(row) = r else:
+        guard case .some(row) = r else:
             break
         out.append(
             RunInfo(
@@ -386,7 +386,7 @@ def fence(
     st.bind_int(1, run)
     st.bind_float(2, fresh_seconds)
     var got = st.step()
-    guard case .Some(row) = got else:
+    guard case .some(row) = got else:
         return None
     return Fence(row.text_val(0), row.text_val(1), row.int_val(2) != 0)
 
@@ -473,7 +473,7 @@ def timed_out(
     st.bind_text(3, owner)
     st.bind_float(4, secs)
     var got = st.step()
-    guard case .Some(row) = got else:
+    guard case .some(row) = got else:
         return None
     return TimedOut(row.int_val(0), row.text_val(1))
 
@@ -544,7 +544,7 @@ def succeeded(db: Database, run: Int) raises -> List[Succeeded]:
     st.bind_int(1, run)
     while True:
         var r = st.step()
-        guard case .Some(row) = r else:
+        guard case .some(row) = r else:
             break
         out.append(
             Succeeded(
@@ -572,7 +572,7 @@ def of_run(db: Database, run: Int) raises -> List[StepInfo]:
     st.bind_int(1, run)
     while True:
         var r = st.step()
-        guard case .Some(row) = r else:
+        guard case .some(row) = r else:
             break
         out.append(
             StepInfo(
@@ -749,7 +749,7 @@ def pinned_reads(
     # Newest first, so the first attempt's snapshot is the one left.
     while True:
         var got = st.step()
-        guard case .Some(row) = got else:
+        guard case .some(row) = got else:
             break
         out[row.text_val(0)] = Int64(row.int_val(1))
     return out^

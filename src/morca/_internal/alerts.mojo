@@ -166,7 +166,7 @@ def fill(
     # Since the last fill run that succeeded; else the first fill run, else
     # when the pipeline was first registered.
     var got = notify_db.fill_success_age(db.conn, pipeline)
-    guard case .Some(age) = got else:
+    guard case .some(age) = got else:
         return
     var ago = age[0]
     var ever = age[1]

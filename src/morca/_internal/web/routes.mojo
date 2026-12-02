@@ -262,7 +262,7 @@ def _runs_table(mut db: State, call: Call) raises -> Page:
 def _run(mut db: State, call: Call) raises -> Page:
     var id = call.int("id")
     var got = run_view(db, id)
-    guard case .Some(v) = got else:
+    guard case .some(v) = got else:
         return not_found(String("no run ", id))
     return Page(200, run_json(v), run_html(db, v, call.query("steps")))
 
@@ -324,7 +324,7 @@ def _pipeline(mut db: State, call: Call) raises -> Page:
         url=call.url,
     )
     var got = pipeline_view(db, ask)
-    guard case .Some(v) = got else:
+    guard case .some(v) = got else:
         return not_found(String("no pipeline ", ask.name))
     if ask.shown_tab() == "runs" and jumped(v.runs):
         return Page(

@@ -217,7 +217,7 @@ def worker_of(mut db: State, token: String) raises -> Optional[WorkerAuth]:
     if not is_token(token):
         return None
     var got = workers_db.seen(db.conn, token_hash(token))
-    guard case .Some(t) = got else:
+    guard case .some(t) = got else:
         return None
     return WorkerAuth(t.id, t.pool, t.label)
 
@@ -287,7 +287,7 @@ def ran_on(mut db: State, run: Int) raises -> String:
     """The worker a run's latest start was claimed by, as `<name> (token
     <id>, <label>)`, or empty for a run no worker claimed."""
     var got = workers_db.ran_on(db.conn, run)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return ""
     return String(
         r.name if r.name else String("a worker"),
@@ -835,7 +835,7 @@ def _claim_run(
             sized.runs,
             grant.gpus,
         )
-        guard case .Some(r) = got else:
+        guard case .some(r) = got else:
             tx.rollback()
             continue
         started(tx, id, p.concurrency_key)
@@ -904,7 +904,7 @@ def _contained_exit(mut db: State, w: WorkerAuth, v: Value) raises:
         Int(_num(v, "memory_max_mb")) if String("memory_max_mb") in v else limit
     )
     var got = workers_db.contained(db.conn, run, w.id, start)
-    guard case .Some(r) = got else:
+    guard case .some(r) = got else:
         return
     # Stall times from a worker that measures them (an older one doesn't).
     var stall = (

@@ -379,7 +379,7 @@ struct Ui(Copyable, Handler):
                 if required and not call.user:
                     return login_needed(req, json)
                 return respond(not_found(String("nothing at ", path)), json)
-            guard case .Some(route) = found.route else:
+            guard case .some(route) = found.route else:
                 var miss = found.miss if found.miss else String(
                     "nothing at ", path
                 )

@@ -283,7 +283,7 @@ struct TomlDoc(Movable):
                 var p = path.copy()
                 p.append(k)
                 var got = self.get(p)
-                guard case .Some(v) = got else:
+                guard case .some(v) = got else:
                     continue
                 if v.kind == TABLE and not self.is_inline(p):
                     tables.append(k)
