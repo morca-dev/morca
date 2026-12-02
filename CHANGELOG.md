@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.50.0 - 2026-12-02
+
+- **Mojo 1.3.0.dev2026120205:** morca and every tin it uses move from 1.3.0.dev2026112605 to the nightly where `Optional` cases are `some` and `none`; a project that builds its own morca needs the same nightly and that rename. (#617)
+
 ## 0.49.0 - 2026-11-30
 
 - **dista 0.8.0:** morca builds on dista 0.8.0, which adds keyed partitions to flows (`Partition` and `Reduce`); nothing in morca uses them yet. (#615)
