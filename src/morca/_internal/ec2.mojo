@@ -1392,7 +1392,7 @@ struct Ec2Runner(Movable):
             self.ec2.terminate([id])
             print("morca: run", run, "replaces pooled", role, id, "(no answer)")
             var got = self._spec_of(db, run, start)
-            guard case .Some(spec) = got else:
+            guard case .some(spec) = got else:
                 continue
             if role == "worker":
                 var head = ec2_db.head_address(db.conn, run, start)
@@ -1409,7 +1409,7 @@ struct Ec2Runner(Movable):
     ) raises -> Optional[Ec2Spec]:
         """Run `run`'s start `start`, as `start` was given it."""
         var row = ec2_db.spec_of(db.conn, run, start)
-        guard case .Some(s) = row else:
+        guard case .some(s) = row else:
             return None
         return _spec(s, s.tasks, s.hi if s.lo < 0 else min(s.lo, s.hi))
 

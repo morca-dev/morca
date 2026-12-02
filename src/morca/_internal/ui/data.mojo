@@ -733,7 +733,7 @@ def _chart_card(mut h: Html, name: String, q: DataQuery, v: Value) raises:
         )
     h.raw('</select></label><button type="submit">Draw</button></form>')
     var got = v.try_at("/chart")
-    guard case .Some(c) = got else:
+    guard case .some(c) = got else:
         h.raw(
             '<p class="card__sub">Pick an x and up to three numbers to chart'
             " the filtered rows.</p></section>"

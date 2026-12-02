@@ -862,7 +862,7 @@ struct KubeRunner(Movable):
         var run = Int(key[byte=:dash])
         var start = String(key[byte = dash + 1 :])
         var got = kube_db.hold_stuck(db.conn, run, start, why)
-        guard case .Some(held) = got else:
+        guard case .some(held) = got else:
             return
         var pipeline = held[0]
         var subject = String(run, "/", start)

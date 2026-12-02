@@ -238,7 +238,7 @@ def _int(
     default: Int,
 ) raises -> Int:
     var v = doc.get(path)
-    guard case .Some(x) = v else:
+    guard case .some(x) = v else:
         return default
     if x.kind != INTEGER:
         r.fail(x.line, String(key, " is a whole number, not ", x.kind))
@@ -360,7 +360,7 @@ def _volumes(
     p.append("volumes")
     var out = List[String]()
     var v = doc.get(p)
-    guard case .Some(l) = v else:
+    guard case .some(l) = v else:
         return out^
     if l.kind != ARRAY or doc.is_table_array(l):
         r.fail(l.line, 'volumes is a list of strings: ["name:/path", ...]')
@@ -667,7 +667,7 @@ def _pairs_of(text: String, b: String) raises -> List[Tuple[String, String]]:
 def pool_settings(mut db: State, pool: String) raises -> PoolSettings:
     """`pool`'s settings, as `morca register` recorded them."""
     var got = pools_db.settings(db.conn, pool)
-    guard case .Some(s) = got else:
+    guard case .some(s) = got else:
         return PoolSettings.none()
     return PoolSettings(
         s.max_runs, _pairs_of(s.env, "value"), _pairs_of(s.secrets, "id")

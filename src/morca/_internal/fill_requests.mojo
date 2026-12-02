@@ -127,7 +127,7 @@ def request_progress(
     none; `live` is the keys in its live runs, `done` those done in a run
     of any of its code."""
     var row = requests_db.open_request(tx, pipeline)
-    guard case .Some(r) = row else:
+    guard case .some(r) = row else:
         return None
     var s = RequestProgress()
     s.id = r.id

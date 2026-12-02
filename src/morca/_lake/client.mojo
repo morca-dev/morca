@@ -405,7 +405,7 @@ def api() raises -> Api:
         ref l = Pointer[_Loaded, MutAnyOrigin](
             unsafe_from_address=Int(p.value())
         )[]
-        guard case .Some(api) = l.api else:
+        guard case .some(api) = l.api else:
             raise Error(l.error)
         return api.copy()
 

@@ -190,7 +190,7 @@ struct CacheHandle(Copyable, ImplicitlyCopyable, Movable):
         s.lock.lock()
         var k = s.cache.get(key, _now())
         s.lock.unlock()
-        guard case .Some(got) = k else:
+        guard case .some(got) = k else:
             return None
         var resp = Response(
             status=got.status, reason=_reason(got.status), body=got.body.copy()

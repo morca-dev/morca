@@ -95,7 +95,7 @@ def version_less(a: List[Int], b: List[Int]) -> Bool:
 
 def _string(doc: TomlDoc, path: List[String], what: String) raises -> String:
     var got = doc.get(path)
-    guard case .Some(v) = got else:
+    guard case .some(v) = got else:
         return String()
     if v.kind != STRING:
         raise Error("upgrade: ", what, " must be a string")
@@ -110,7 +110,7 @@ def parse_upgrade(text: String) raises -> List[UpgradeStep]:
     var doc = parse_toml(text)
     var out = List[UpgradeStep]()
     var got = doc.get(["version"])
-    guard case .Some(versions) = got else:
+    guard case .some(versions) = got else:
         return out^
     if versions.kind != ARRAY:
         raise Error(

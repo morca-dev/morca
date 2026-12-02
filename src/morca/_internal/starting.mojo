@@ -99,7 +99,7 @@ def _taken(
     "waiting: for capacity (gharchive, priority 10): needs 2 GB, ...". Of
     the control slots with `control`, else of the grants."""
     var ahead = starting_db.ahead_on_host(tx, p.priority, control, stale, dead)
-    guard case .Some(a) = ahead else:
+    guard case .some(a) = ahead else:
         return hold
     var why = String(hold.removeprefix("waiting: ").removeprefix("held: "))
     return String(

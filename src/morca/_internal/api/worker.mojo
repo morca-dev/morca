@@ -185,7 +185,7 @@ def answer(url: String, path: String, token: String, body: String) -> Page:
     try:
         var db = State(url)
         var w = worker_of(db, token)
-        guard case .Some(auth) = w else:
+        guard case .some(auth) = w else:
             return _error(
                 401,
                 (

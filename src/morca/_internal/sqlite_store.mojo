@@ -166,7 +166,7 @@ struct SqliteBeat(Beater):
             var step = String(pair[byte=:eq])
             var secs = Float64(String(pair[byte = eq + 1 :]))
             var got = sql.timed_out(db, self.run, step, self.owner, secs)
-            guard case .Some(t) = got else:
+            guard case .some(t) = got else:
                 continue
             var attempt = t.attempt
             var partition = t.partition
@@ -559,7 +559,7 @@ struct SqliteStore(Movable, RunStore):
         while True:
             try:
                 var got = sql.fence(self.db, self.run, stale / 2)
-                guard case .Some(f) = got else:
+                guard case .some(f) = got else:
                     raise Error(
                         "morca: not committing: run ", self.run, " is gone"
                     )

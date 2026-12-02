@@ -426,7 +426,7 @@ struct Api(Movable):
         var db = State(self.db_url)
         db.migrate()
         var done = act(db, path, _form(fields))
-        guard case .Some(page) = done else:
+        guard case .some(page) = done else:
             raise Error("morca: nothing at ", path)
         if page.status != 303:
             raise Error(_refusal(loads(page.json)))

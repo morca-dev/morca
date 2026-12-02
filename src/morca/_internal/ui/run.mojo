@@ -742,7 +742,7 @@ def _run_settings(mut h: Html, mut db: State, r: RunRow) raises:
     recorded, else what the pipeline is registered with), and the limits
     and machines. Secrets by name only."""
     var found = run_db.run_settings(db.conn, r.id)
-    guard case .Some(s) = found else:
+    guard case .some(s) = found else:
         return
     card_open(
         h,

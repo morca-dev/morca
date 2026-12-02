@@ -70,7 +70,7 @@ def _coverages(
 def _coverage_cell(mut h: Html, p: PipelineRow, c: Optional[Coverage]):
     """A Coverage cell: the percent with a bar, the counts on hover, linking
     to the year calendar (a keyed pipeline's Keys); "—" for none."""
-    guard case .Some(v) = c else:
+    guard case .some(v) = c else:
         h.raw('<td class="num muted">—</td>')
         return
     h.raw('<td class="num"><a class="covpct" href="')
