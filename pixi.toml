@@ -30,8 +30,8 @@ threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "ab965
 # `morca ui` serves its pages with flare, which pins threads and json_mlake
 # at the revisions here; both ship as .mojoc packages, and flare builds its
 # own native shims.
-flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "77a69188013116e9ab05678688c1b752dcfbee2f" }
-json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "20e80a9483bbc699ff3460b5a653e5f9797510f2" }
+flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "11d6d55ee71a203477ed89b422b39969c241dc9f" }
+json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "89afa1cfba744754c60178e45f2bf6822f521487" }
 # morca.sqlite_store, at the revision iceberg-mojo pins too (the data
 # environment).
 sqlite-mojo = { git = "https://github.com/magmalake/sqlite.mojo", rev = "0f272eb3a41ad5df0c3bcd85f18ce50133504027" }
@@ -133,16 +133,16 @@ extra-args = ["-g1", "--target-cpu", "apple-m1", "-I", "src", "-I", "$PREFIX/lib
 
 [package.host-dependencies]
 mojo-compiler = "==1.3.0.dev2026120205"
-dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "70fb6429871c44e75f116f44cf63198444ff3ccb" }
-k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "12bb6175b37da1ef8b45bcb1bcf9e4793d1adb44" }
+dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "1e151092fbb049f4ffff82b269bf4bbfecb1936d" }
+k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "a678d42c85a7638db655a46ebd86b9f8900d0529" }
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "c7ac39fd35af17efd4b7116571b3ed666f326b4c" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "260cf238087c8419515db9b8858ae2c562ee88dd" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "82437628bdfb9e090b034a72bab240d2ea4bc27c" }
 arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "7e8bc3d59553094935046abb0ff18b1235e61416" }
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "cbf7f6ab22f8882c210e9f66c04154d74f9257b7" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "ab965180c3d6f54c6a371e794b7a782c00fe12d6" }
-flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "77a69188013116e9ab05678688c1b752dcfbee2f" }
-json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "20e80a9483bbc699ff3460b5a653e5f9797510f2" }
+flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "11d6d55ee71a203477ed89b422b39969c241dc9f" }
+json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "89afa1cfba744754c60178e45f2bf6822f521487" }
 sqlite-mojo = { git = "https://github.com/magmalake/sqlite.mojo", rev = "0f272eb3a41ad5df0c3bcd85f18ce50133504027" }
 
 [package.build-dependencies]
@@ -154,16 +154,16 @@ mojo-compiler = "==1.3.0.dev2026120205"
 mojo-compiler = "==1.3.0.dev2026120205"
 libpq = ">=16,<19"
 libsqlite = ">=3.45,<4"
-dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "70fb6429871c44e75f116f44cf63198444ff3ccb" }
-k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "12bb6175b37da1ef8b45bcb1bcf9e4793d1adb44" }
+dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "1e151092fbb049f4ffff82b269bf4bbfecb1936d" }
+k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "a678d42c85a7638db655a46ebd86b9f8900d0529" }
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "c7ac39fd35af17efd4b7116571b3ed666f326b4c" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "260cf238087c8419515db9b8858ae2c562ee88dd" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "82437628bdfb9e090b034a72bab240d2ea4bc27c" }
 arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "7e8bc3d59553094935046abb0ff18b1235e61416" }
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "cbf7f6ab22f8882c210e9f66c04154d74f9257b7" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "ab965180c3d6f54c6a371e794b7a782c00fe12d6" }
-flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "77a69188013116e9ab05678688c1b752dcfbee2f" }
-json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "20e80a9483bbc699ff3460b5a653e5f9797510f2" }
+flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "11d6d55ee71a203477ed89b422b39969c241dc9f" }
+json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "89afa1cfba744754c60178e45f2bf6822f521487" }
 sqlite-mojo = { git = "https://github.com/magmalake/sqlite.mojo", rev = "0f272eb3a41ad5df0c3bcd85f18ce50133504027" }
 
 
@@ -380,8 +380,8 @@ sqlite-mojo = { git = "https://github.com/magmalake/sqlite.mojo", rev = "0f272eb
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "260cf238087c8419515db9b8858ae2c562ee88dd" }
 # The morca binary, which tests/lineage.sh builds for `morca lineage` and
 # `morca ui`, serves the UI with flare: the default environment's pins.
-flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "77a69188013116e9ab05678688c1b752dcfbee2f" }
-json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "20e80a9483bbc699ff3460b5a653e5f9797510f2" }
+flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "11d6d55ee71a203477ed89b422b39969c241dc9f" }
+json_mlake = { git = "https://github.com/magmalake/json_mlake", rev = "89afa1cfba744754c60178e45f2bf6822f521487" }
 libcurl = ">=8,<9"
 libsqlite = ">=3.45,<4"
 libpq = ">=16,<19"
@@ -497,7 +497,7 @@ minio-server = ">=2025.10.15"
 # harness per parser or decoder under fuzz/, built with every bounds check
 # on. See fuzz/harness.mojo for FUZZ_RUNS and FUZZ_REPLAY.
 [feature.fuzz.dependencies]
-mozz_mlake = { git = "https://github.com/magmalake/mozz_mlake.git", rev = "846f346de84d8a743038fe78ce45724f90c4aa0e" }
+mozz_mlake = { git = "https://github.com/magmalake/mozz_mlake.git", rev = "5a855775aa13e84a1f9f15ad045d439fb0c385ab" }
 
 [feature.fuzz.tasks]
 fuzz-months = { cmd = "scripts/mojo-build.sh -D ASSERT=all -I src -I fuzz $DEP_INC fuzz/fuzz_months.mojo -o build/fuzz-months && ./build/fuzz-months" }
