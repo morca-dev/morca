@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.50.1 - 2026-12-04
+
+- **A caught-up fill no longer alerts `fill-stalled` at each new partition.**
+  The alert now waits until the work itself is older than
+  `MORCA_NOTIFY_FILL_STALL_HOURS`. (#619)
+
 ## 0.50.0 - 2026-12-02
 
 - **Mojo 1.3.0.dev2026120205:** morca and every tin it uses move from 1.3.0.dev2026112605 to the nightly where `Optional` cases are `some` and `none`; a project that builds its own morca needs the same nightly and that rename. (#617)
