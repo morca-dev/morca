@@ -313,6 +313,14 @@ struct Fill(Copyable, Movable):
             _hh(self.window_from), "–", _hh(self.window_to % 24), " UTC"
         )
 
+    def window_open_for(self, now: Int64) -> Int:
+        """Seconds since the window opened, at `now` (UTC seconds) inside
+        it; a week for a window that is all day."""
+        if (self.window_to - self.window_from) % 24 == 0:
+            return 7 * 86400
+        var day = Int(now % 86400)
+        return (day - self.window_from * 3600 + 86400) % 86400
+
 
 def fill_refusal(
     kind: String, start: String, sensor: Bool, pipeline: String
@@ -385,6 +393,27 @@ def lag_wait(
         else:
             hi = mid
     return (_last_ended(kind, zone, hi), hi + Int64(lag))
+
+
+def new_work(
+    fill: Fill,
+    kind: String,
+    tz: String,
+    oldest: String,
+    now: Int64,
+    seconds: Int,
+) raises -> Bool:
+    """Whether a fill's work has been its to do for less than `seconds`:
+    its window opened that lately, or `oldest`, its oldest partition still
+    to do (`FillStatus.oldest`), became fillable that lately. A fill that
+    had caught up and got its next partition is not one that stalled."""
+    if seconds <= 0:
+        return False
+    if fill.window_open_for(now) < seconds:
+        return True
+    if not oldest or not is_time_kind(kind):
+        return False
+    return oldest > last_ended(kind, tz, now - Int64(seconds), fill.lag)
 
 
 def range_keys(
@@ -532,6 +561,9 @@ struct FillStatus(Copyable, Movable):
     """Partitions whose fill run failed and waits for a retry."""
     var left: Int
     """Partitions no run has taken yet."""
+    var oldest: String
+    """The oldest partition of the range still to do (in a live run,
+    waiting for a retry or taken by no run yet), or empty."""
     var running: Int
     """Fill runs running now."""
     var queued: Int
@@ -578,6 +610,7 @@ struct FillStatus(Copyable, Movable):
         self.failed = 0
         self.retrying = 0
         self.left = 0
+        self.oldest = String()
         self.running = 0
         self.queued = 0
         self.rate = 0.0
@@ -634,14 +667,21 @@ def fill_status(
     for k in keys:
         if k in done:
             s.done += 1
-        elif k in live:
+            continue
+        var waits = True
+        if k in live:
             s.live += 1
         elif k in given_up:
             s.failed += 1
+            waits = False
         elif k in retrying:
             s.retrying += 1
         elif k not in filled:
             todo.append(k)
+        else:
+            waits = False
+        if waits and not s.oldest:
+            s.oldest = k
     s.left = len(todo)
     if not s.on:
         todo.clear()  # only a request's keys

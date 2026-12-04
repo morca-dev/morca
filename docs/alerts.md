@@ -21,7 +21,7 @@ this for you: see [hetzner.md](hetzner.md#alerts-on-your-phone-ntfy).
 |---|---|---|
 | `watchdog` | a [watchdog](watchdog.md) rule tripped and paused pipelines | high; a low "resolved" once it is acknowledged or its pipelines are unpaused |
 | `run-failed` | a run failed after its last retry | default |
-| `fill-stalled` | a [fill](morca-toml.md#fills) has had no fill run finish in `MORCA_NOTIFY_FILL_STALL_HOURS` (2) | high; "moving again" once it is |
+| `fill-stalled` | a [fill](morca-toml.md#fills) has had no fill run finish in `MORCA_NOTIFY_FILL_STALL_HOURS` (2), with work that old to do (a caught-up fill's next partition doesn't count until it is) | high; "moving again" once it is |
 | `disk` | the control host's fullest disk is over `MORCA_NOTIFY_DISK_PERCENT` (85) | high; "fine again" once it is under |
 | `worker-lost` | a [remote worker](workers.md) holding runs has been quiet for `MORCA_NOTIFY_WORKER_SECONDS` (300) | default |
 | `pod-stuck` | a [Kubernetes](morca-toml.md#stuck-pods) run's pod has been unable to start (no node it may go on, or an image it can't pull) since before the start grace, `MORCA_START_SECONDS` (300); once per run and start | high |

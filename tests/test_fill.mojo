@@ -17,6 +17,7 @@ from morca._internal.fill import (
     lag_wait,
     last_ended,
     money,
+    new_work,
     parse_fill_budget,
     parse_fill_lag,
     parse_fill_max_runs,
@@ -371,6 +372,35 @@ def test_kube_fill_on_budget() raises:
     # The slots a budget holds: room for two more after none spent.
     assert_equal(budget_slots(4, budget, 0.0, 0.195, hourly, expected), 2)
     _unset_kube()
+
+
+def test_new_work() raises:
+    var always = Fill.of("all", "", 0, -1.0, "")
+    var two_hours = 7200
+    # 2024-01-08 00:20 UTC: 2024-01-07 ended 20 minutes ago.
+    var now = parse_time("2024-01-08T00:20Z")
+    assert_true(new_work(always, "daily", "", "2024-01-07", now, two_hours))
+    # The day before has been there for a day.
+    assert_false(new_work(always, "daily", "", "2024-01-06", now, two_hours))
+    # Three hours on, 2024-01-07 is old work too.
+    var later = parse_time("2024-01-08T03:20Z")
+    assert_false(new_work(always, "daily", "", "2024-01-07", later, two_hours))
+    # `fill_lag` moves when a partition becomes fillable.
+    var lagged = Fill.of("all", "", 0, -1.0, "", "3h")
+    assert_true(new_work(lagged, "daily", "", "2024-01-07", later, two_hours))
+    # Nothing to do, or no limit.
+    assert_false(new_work(always, "daily", "", "", now, two_hours))
+    assert_false(new_work(always, "daily", "", "2024-01-07", now, 0))
+    # A window that opened an hour ago; three hours ago; and one over
+    # midnight.
+    var night = Fill.of("all", "", 0, -1.0, "22..6")
+    var at_23 = parse_time("2024-01-08T23:00Z")
+    assert_equal(night.window_open_for(at_23), 3600)
+    assert_true(new_work(night, "daily", "", "2024-01-01", at_23, two_hours))
+    var at_1 = parse_time("2024-01-09T01:00Z")
+    assert_equal(night.window_open_for(at_1), 3 * 3600)
+    assert_false(new_work(night, "daily", "", "2024-01-01", at_1, two_hours))
+    assert_true(always.window_open_for(at_1) > 86400)
 
 
 def test_who_fills() raises:

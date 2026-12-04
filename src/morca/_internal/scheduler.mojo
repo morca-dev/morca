@@ -188,6 +188,7 @@ from morca._internal.crash import (
 from morca._internal.alerts import (
     disk as alert_disk,
     fill as alert_fill,
+    fill_stall_seconds,
     lost_workers,
     watchdog_recovered,
 )
@@ -195,7 +196,7 @@ from morca._internal.notify import (
     configured as notify_configured,
     flush as flush_notify,
 )
-from morca._internal.fill import fill_status
+from morca._internal.fill import fill_status, new_work
 from morca._internal.ec2 import Ec2Runner
 from morca._internal.fleet import ingest
 from morca._internal.system import (
@@ -1185,7 +1186,19 @@ struct Scheduler(Movable):
             )
             tx.commit()
             alert_fill(
-                self.db, p.name, status, p.paused, p.fill.in_window(hour)
+                self.db,
+                p.name,
+                status,
+                p.paused,
+                p.fill.in_window(hour),
+                new_work(
+                    p.fill,
+                    p.kind,
+                    p.tz,
+                    status.oldest,
+                    now,
+                    fill_stall_seconds(),
+                ),
             )
         _ = flush_notify(self.db)
 
