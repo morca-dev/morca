@@ -5,7 +5,7 @@ where the data is and sent through `morca._internal.notify.alert`:
 |---|---|---|---|
 | `watchdog` | the rule | high | a rule tripped (sent from `morca._internal.watchdog.trip`); resolved, low, when no unacknowledged trip of it has a pipeline still paused |
 | `run-failed` | run and start | default | a run failed with no retry left (`failed_runs`), once per run |
-| `fill-stalled` | the pipeline | high | `fill`: no fill run finished in `MORCA_NOTIFY_FILL_STALL_HOURS` (2) while the pipeline is unpaused, inside its window and not done; resolved when one finishes |
+| `fill-stalled` | the pipeline | high | `fill`: no fill run finished in `MORCA_NOTIFY_FILL_STALL_HOURS` (2) while the pipeline is unpaused, inside its window and not done, and its work is that old too (not a partition that just ended or a window that just opened); resolved when one finishes |
 | `disk` | the mount | high | `disk`: the control host's fullest disk is over `MORCA_NOTIFY_DISK_PERCENT` (85); resolved when it isn't |
 | `worker-lost` | worker and last seen | default | `lost_workers`: a worker that last said it was running runs, quiet for `MORCA_NOTIFY_WORKER_SECONDS` (300), once per loss |
 | `pod-stuck` | run and start | high | a Kubernetes run's pod can't start, past the start grace (sent from `morca._internal.kube`), once per run and start |
@@ -150,19 +150,28 @@ def _known(mut db: State, kind: String, subject: String) raises -> Bool:
 # ---------------------------------------------------------------------------
 
 
+def fill_stall_seconds() -> Int:
+    """`MORCA_NOTIFY_FILL_STALL_HOURS` (2), in seconds."""
+    return Int(_hours("MORCA_NOTIFY_FILL_STALL_HOURS", 2.0) * 3600.0)
+
+
 def fill(
     mut db: State,
     pipeline: String,
     s: FillStatus,
     paused: Bool,
     in_window: Bool,
+    new_work: Bool = False,
 ) raises:
     """Raises 'fill stalled' when no fill run of `pipeline` finished in
     `MORCA_NOTIFY_FILL_STALL_HOURS` (2) although it is unpaused, inside its
-    window and not done; resolves it once one finishes."""
+    window and not done; resolves it once one finishes. `new_work`: what
+    it has left has been its to do for less than the limit
+    (`morca._internal.fill.new_work`), so the time since its last success
+    says nothing yet: a fill that had caught up, at its next partition."""
     if not configured() or not s.on:
         return
-    var limit = Int(_hours("MORCA_NOTIFY_FILL_STALL_HOURS", 2.0) * 3600.0)
+    var limit = fill_stall_seconds()
     # Since the last fill run that succeeded; else the first fill run, else
     # when the pipeline was first registered.
     var got = notify_db.fill_success_age(db.conn, pipeline)
@@ -173,7 +182,7 @@ def fill(
     var unfinished = s.done < s.total and (
         s.left + s.retrying + s.live + s.running > 0
     )
-    if not unfinished or ago < limit:
+    if not unfinished or ago < limit or new_work:
         resolve(
             db,
             "fill-stalled",
