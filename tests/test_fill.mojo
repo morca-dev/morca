@@ -384,9 +384,7 @@ def test_new_work() raises:
     assert_false(new_work(always, "daily", "", "2024-01-06", now, two_hours))
     # Three hours on, 2024-01-07 is old work too.
     var later = parse_time("2024-01-08T03:20Z")
-    assert_false(
-        new_work(always, "daily", "", "2024-01-07", later, two_hours)
-    )
+    assert_false(new_work(always, "daily", "", "2024-01-07", later, two_hours))
     # `fill_lag` moves when a partition becomes fillable.
     var lagged = Fill.of("all", "", 0, -1.0, "", "3h")
     assert_true(new_work(lagged, "daily", "", "2024-01-07", later, two_hours))
