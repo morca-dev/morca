@@ -19,7 +19,7 @@ platforms = ["osx-arm64", "linux-64", "linux-aarch64"]
 mojo-compiler = "==1.3.0.dev2026120205"
 mojo = "==1.3.0.dev2026120205"
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "cbf7f6ab22f8882c210e9f66c04154d74f9257b7" }
-arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "7e8bc3d59553094935046abb0ff18b1235e61416" }
+arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "bf3810d9369bf6cd712962d3f58743e11a3b7bc6" }
 # dista writes actor checkpoints through objectstore.
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "b13e1538651c9051ca26f0240ea0841add67ac7d" }
 # morca's state, and threads-mojo at the revision postgres-mojo pins: the
@@ -138,7 +138,7 @@ k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "59934a833029f
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "998374b25145be0cd3aed833f7fd7fd62f254a89" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "260cf238087c8419515db9b8858ae2c562ee88dd" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "b13e1538651c9051ca26f0240ea0841add67ac7d" }
-arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "7e8bc3d59553094935046abb0ff18b1235e61416" }
+arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "bf3810d9369bf6cd712962d3f58743e11a3b7bc6" }
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "cbf7f6ab22f8882c210e9f66c04154d74f9257b7" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "ab965180c3d6f54c6a371e794b7a782c00fe12d6" }
 flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "cbba741a0ad7e013517791fd97cbd9139f6b1372" }
@@ -159,7 +159,7 @@ k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "59934a833029f
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "998374b25145be0cd3aed833f7fd7fd62f254a89" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "260cf238087c8419515db9b8858ae2c562ee88dd" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "b13e1538651c9051ca26f0240ea0841add67ac7d" }
-arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "7e8bc3d59553094935046abb0ff18b1235e61416" }
+arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev = "bf3810d9369bf6cd712962d3f58743e11a3b7bc6" }
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "cbf7f6ab22f8882c210e9f66c04154d74f9257b7" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "ab965180c3d6f54c6a371e794b7a782c00fe12d6" }
 flare_mlake = { git = "https://github.com/magmalake/flare_mlake", rev = "cbba741a0ad7e013517791fd97cbd9139f6b1372" }
