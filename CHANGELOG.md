@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.50.2 - 2026-12-07
+
+### Changed
+
+- Pins iceberg-mojo 0.14.0, objectstore-mojo 0.6.0, dista-mojo 0.9.0.
+
 ## 0.50.1 - 2026-12-04
 
 - **A caught-up fill no longer alerts `fill-stalled` at each new partition.**
