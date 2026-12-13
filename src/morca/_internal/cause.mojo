@@ -233,7 +233,9 @@ def _ago(seconds: Int) -> String:
     return String((seconds + 30) // 60, " min")
 
 
-def cause_line(c: Cause, attempts: Int, pipelines: Int, first_ago: Int) -> String:
+def cause_line(
+    c: Cause, attempts: Int, pipelines: Int, first_ago: Int
+) -> String:
     """`Likely cause: ...`, with how widespread it was in the last hour:
     `attempts` failed attempts of `pipelines` pipelines, the first
     `first_ago` seconds ago."""
@@ -243,7 +245,8 @@ def cause_line(c: Cause, attempts: Int, pipelines: Int, first_ago: Int) -> Strin
             "; ",
             attempts,
             " failed attempts",
-            String(" in ", pipelines, " pipelines") if pipelines > 1 else String(),
+            String(" in ", pipelines, " pipelines") if pipelines
+            > 1 else String(),
             " in the last hour, the first ",
             _ago(first_ago),
             " ago",
@@ -257,11 +260,15 @@ def probe_line(c: Cause, status: Int, error: String) -> String:
     one-key LIST (0 when it didn't answer), `error` why not. Empty when
     the check says nothing: the control host can't read the bucket."""
     if status >= 200 and status < 300:
-        return String("Checked now: ", c.target, " answers again (HTTP ", status, ").")
+        return String(
+            "Checked now: ", c.target, " answers again (HTTP ", status, ")."
+        )
     if status == 401 or status == 403:
         return String()
     if status > 0:
-        return String("Checked now: ", c.target, " still answers HTTP ", status, ".")
+        return String(
+            "Checked now: ", c.target, " still answers HTTP ", status, "."
+        )
     var why = classify(error)
     return String(
         "Checked now: ",

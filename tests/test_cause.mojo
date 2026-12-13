@@ -13,8 +13,15 @@ from morca._internal.cause import (
 )
 from morca._internal.db.notify import RecentError
 
-comptime S3_LIST = "morca: can't load mojo.repos: s3: LIST census-mlake-dev: HTTP 503 ServiceUnavailable: Service is unable to handle request."
-comptime S3_PUT = "morca: can't create mojo.refreshed: s3: PUT census-mlake-dev/warehouse/mojo/refreshed/metadata/00000-0e8f.claim: HTTP 503 ServiceUnavailable: Service is u..."
+comptime S3_LIST = (
+    "morca: can't load mojo.repos: s3: LIST census-mlake-dev: HTTP 503"
+    " ServiceUnavailable: Service is unable to handle request."
+)
+comptime S3_PUT = (
+    "morca: can't create mojo.refreshed: s3: PUT"
+    " census-mlake-dev/warehouse/mojo/refreshed/metadata/00000-0e8f.claim: HTTP"
+    " 503 ServiceUnavailable: Service is u..."
+)
 
 
 def test_s3() raises:
@@ -53,14 +60,16 @@ def test_http() raises:
     # gharchive's missing hour is a 404: no cause.
     assert_false(
         classify(
-            "2025-06-12 hour 17: GET https://data.gharchive.org/2025-06-12-17.json.gz: HTTP 404"
+            "2025-06-12 hour 17: GET"
+            " https://data.gharchive.org/2025-06-12-17.json.gz: HTTP 404"
         ).found()
     )
 
 
 def test_network() raises:
     var c = classify(
-        "curl: Could not resolve host: api.github.com (GET https://api.github.com/x)"
+        "curl: Could not resolve host: api.github.com (GET"
+        " https://api.github.com/x)"
     )
     assert_equal(c.kind, "network")
     assert_equal(c.target, "api.github.com")
@@ -92,19 +101,21 @@ def _errors() -> List[RecentError]:
 def test_cause_of() raises:
     assert_equal(
         cause_of(_errors(), S3_PUT),
-        "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
-        " (ServiceUnavailable); 4 failed attempts in 3 pipelines in the last"
-        " hour, the first 52 min ago.",
+        (
+            "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
+            " (ServiceUnavailable); 4 failed attempts in 3 pipelines in the"
+            " last hour, the first 52 min ago."
+        ),
     )
     assert_equal(cause_of(_errors(), "boom"), "")
     # Just the one: no count.
-    var one: List[RecentError] = [
-        RecentError(String("a"), String(S3_LIST), 30)
-    ]
+    var one: List[RecentError] = [RecentError(String("a"), String(S3_LIST), 30)]
     assert_equal(
         cause_of(one, S3_LIST),
-        "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
-        " (ServiceUnavailable).",
+        (
+            "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
+            " (ServiceUnavailable)."
+        ),
     )
 
 
@@ -132,9 +143,11 @@ def test_probe_line() raises:
     )
     assert_equal(
         cause_line(c, 2, 1, 45),
-        "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
-        " (ServiceUnavailable); 2 failed attempts in the last hour, the first"
-        " 45 s ago.",
+        (
+            "Likely cause: S3 bucket census-mlake-dev answered HTTP 503"
+            " (ServiceUnavailable); 2 failed attempts in the last hour, the"
+            " first 45 s ago."
+        ),
     )
 
 
