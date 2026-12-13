@@ -46,6 +46,7 @@ def test_http() raises:
     assert_equal(c.kind, "http")
     assert_equal(c.target, "api.github.com")
     assert_equal(c.status, 502)
+    assert_equal(c.code, "Bad Gateway")
     var limited = classify("GET https://api.github.com/graphql: HTTP 429")
     assert_equal(limited.status, 429)
     assert_false(limited.same(c))

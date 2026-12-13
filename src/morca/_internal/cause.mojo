@@ -110,19 +110,34 @@ def _status_at(text: String, at: Int) -> Int:
     return n
 
 
+def _letter(c: UInt8) -> Bool:
+    return (c >= UInt8(ord("A")) and c <= UInt8(ord("Z"))) or (
+        c >= UInt8(ord("a")) and c <= UInt8(ord("z"))
+    )
+
+
+def _upper(c: UInt8) -> Bool:
+    return c >= UInt8(ord("A")) and c <= UInt8(ord("Z"))
+
+
 def _word_at(text: String, at: Int) -> String:
-    """The run of letters at `at` (an error code such as `SlowDown`)."""
+    """The error code or reason phrase at `at`: S3's `SlowDown`, or HTTP's
+    `Bad Gateway`, capitalized words up to anything else."""
     var b = text.as_bytes()
     var i = at
     while i < len(b) and b[i] == UInt8(ord(" ")):
         i += 1
     var start = i
-    while i < len(b) and (
-        (b[i] >= UInt8(ord("A")) and b[i] <= UInt8(ord("Z")))
-        or (b[i] >= UInt8(ord("a")) and b[i] <= UInt8(ord("z")))
-    ):
-        i += 1
-    return String(text[byte=start:i])
+    var end = i
+    while i < len(b) and _upper(b[i]):
+        while i < len(b) and _letter(b[i]):
+            i += 1
+        end = i
+        if i + 1 < len(b) and b[i] == UInt8(ord(" ")) and _upper(b[i + 1]):
+            i += 1
+        else:
+            break
+    return String(text[byte=start:end])
 
 
 def _until(text: String, at: Int, stops: String) -> String:
