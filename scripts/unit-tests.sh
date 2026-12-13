@@ -88,6 +88,7 @@ scheduler-ui:tests/test_terms.mojo:test-terms
 scheduler-ui:tests/test_remote.mojo:test-remote
 scheduler-ui:tests/test_worker.mojo:test-worker-api
 scheduler-ui:tests/test_watchdog.mojo:test-watchdog
+scheduler-ui:tests/test_cause.mojo:test-cause
 scheduler-ui:tests/test_limit.mojo:test-limit
 scheduler-ui:tests/test_turnstile.mojo:test-turnstile
 scheduler-ui:tests/test_data_cache.mojo:test-data-cache
