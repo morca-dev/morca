@@ -45,6 +45,7 @@ import morca._internal.db.watchdog as watchdog_db
 from morca._internal.db.watchdog import Counts, Lease, Quiet, Unmet
 
 from morca._internal.auth import audit
+from morca._internal.cause import trip_cause
 from morca._internal.fleet import hourly_price
 from morca._internal.html import Html, url_encode
 from morca._internal.json import quote
@@ -758,6 +759,16 @@ def _record(mut db: State, r: Reading) raises:
     )
 
 
+def _cause(mut db: State, rule: String, paused: List[String]) -> String:
+    """A `failing` trip's likely cause, on a line of its own, or empty."""
+    if rule != "failing":
+        return String()
+    var cause = trip_cause(db, paused)
+    if not cause:
+        return String()
+    return String("\n", cause)
+
+
 def trip(mut db: State, r: Reading) raises -> List[String]:
     """Pauses the unpaused pipelines in `r`'s scope and records why. Returns
     the ones it paused; none, and no record, if all were paused already."""
@@ -820,6 +831,7 @@ def trip(mut db: State, r: Reading) raises -> List[String]:
                     r.detail,
                     "\nPaused: ",
                     joined.replace(",", ", "),
+                    _cause(db, r.rule, paused),
                 ),
                 ui_link("/ops/control"),
                 pipelines=joined,

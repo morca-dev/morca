@@ -159,7 +159,8 @@ seed() {
        SELECT $toyrun, 'seed' || n, '', 100 + n, 'failed' FROM generate_series(1, 12) n;
        INSERT INTO orca.attempts (step, attempt, status, host, registry_hash, started, ended, error)
        SELECT s.id, 1, CASE WHEN s.step = 'seed1' THEN 'succeeded' ELSE 'failed' END, 'seed', '$hash',
-              now() - interval '5 minutes', now() - interval '4 minutes', 'boom'
+              now() - interval '5 minutes', now() - interval '4 minutes',
+              'GET https://api.example.test/x: HTTP 503 Service Unavailable'
        FROM orca.steps s WHERE s.step LIKE 'seed%'" > /dev/null
 }
 unseed() {
@@ -173,6 +174,8 @@ expect_posts 4 "the trip"
 [ "$(last '.headers.tags')" = "rotating_light,warning" ] || fail "trip tags"
 [ "$(last '.headers.click')" = "https://morca.example.test/ops/control" ] || fail "trip click: $(last '.headers.click')"
 last .body | grep -q "Paused: toy" || fail "trip body: $(last .body)"
+last .body | grep -qF "Likely cause: api.example.test answered HTTP 503 (Service Unavailable); 11 failed attempts in the last hour" \
+    || fail "trip cause: $(last .body)"
 last .body | grep -q "limit" || fail "trip body has no limit: $(last .body)"
 echo "ok   a watchdog trip is one high-priority POST with Title, Priority, Tags and Click"
 

@@ -12,12 +12,19 @@ where the data is and sent through `morca._internal.notify.alert`:
 | `backup-failed` | `nightly` | high | `morca notify --kind backup-failed ...`, from morca-stack's backup |
 
 The text is plain and short: names, numbers and the first line of an error,
-never a secret.
+never a secret. A run-failed alert, and a `failing` trip, add a likely cause
+when the error names one (`morca._internal.cause`): the outside service that
+failed, how many attempts of how many pipelines failed the same way in the
+last hour, and, for an S3 bucket, what a one-key LIST of it answers now
+(`morca._internal.cause.likely_cause`; `MORCA_NOTIFY_PROBE=0` skips that
+check).
 """
 
 from std.os import getenv
 
 import morca._internal.db.notify as notify_db
+
+from morca._internal.cause import likely_cause
 
 from morca._internal.fill import FillStatus
 from morca._internal.notify import (
@@ -119,6 +126,11 @@ def failed_runs(
             var cut = String(keys[byte=:80], "...")
             keys = cut^
         var why = _first_line(r.error)
+        var cause = String()
+        try:
+            cause = likely_cause(db, r.error)
+        except e:
+            print("morca: notify: can't look for a cause:", e)
         if alert(
             db,
             "run-failed",
@@ -132,6 +144,7 @@ def failed_runs(
                 keys,
                 "\n",
                 why if why else String("failed; see the run"),
+                String("\n", cause) if cause else String(),
             ),
             ui_link(String("/runs/", id)),
             pipelines=pipeline,

@@ -217,7 +217,7 @@ test-ui-drain = { cmd = "scripts/with-postgres.sh tests/ui_drain.sh" }
 test-remote = { cmd = "scripts/unit-tests.sh build scheduler-ui && scripts/unit-tests.sh run test-remote && scripts/with-postgres.sh tests/remote.sh" }
 # The watchdog (morca.watchdog): each rule over made-up rows, then the scheduler
 # pausing pipelines, against the stand-in EC2 for the launches.
-test-notify = { cmd = "scripts/with-postgres.sh tests/notify.sh" }
+test-notify = { cmd = "scripts/unit-tests.sh build scheduler-ui && scripts/unit-tests.sh run test-cause && scripts/with-postgres.sh tests/notify.sh" }
 test-watchdog = { cmd = "scripts/unit-tests.sh build scheduler-ui && scripts/unit-tests.sh run test-watchdog && scripts/with-postgres.sh tests/watchdog.sh" }
 test-pause = { cmd = "scripts/with-postgres.sh tests/pause.sh" }
 test-older-binary = { cmd = "scripts/with-postgres.sh tests/older_binary.sh" }

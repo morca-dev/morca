@@ -523,3 +523,34 @@ def is_pending(
         )
         > 0
     )
+
+
+@fieldwise_init
+struct RecentError(Copyable, Movable):
+    var pipeline: String
+    var error: String
+    var ago: Int
+    """Seconds since the attempt ended."""
+
+
+def recent_errors(mut conn: Connection) raises -> List[RecentError]:
+    """The errors of the attempts that failed in the last hour, of every
+    pipeline, newest first, at most 500: what `morca._internal.alerts`
+    counts a likely cause over."""
+    var out = List[RecentError]()
+    for r in conn.query(
+        (
+            "SELECT r.pipeline, a.error, extract(epoch FROM now() -"
+            " a.ended)::bigint AS ago FROM orca.attempts a JOIN orca.steps s"
+            " ON s.id = a.step JOIN orca.runs r ON r.id = s.run WHERE"
+            " a.status = 'failed' AND a.error IS NOT NULL AND a.ended > now()"
+            " - interval '1 hour' ORDER BY a.ended DESC LIMIT 500"
+        ),
+        Params(),
+    ):
+        out.append(
+            RecentError(
+                r.text("pipeline"), r.text("error"), Int(r.int64("ago"))
+            )
+        )
+    return out^
