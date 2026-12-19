@@ -263,7 +263,8 @@ def _fmt(x: Float64) -> String:
     var n = Int(abs(x) * 10000.0 + 0.5)
     var frac = String(n % 10000)
     while frac.byte_length() < 4:
-        frac = "0" + frac
+        var padded = "0" + frac
+        frac = padded^
     return String("-" if neg and n > 0 else "", n // 10000, ".", frac)
 
 

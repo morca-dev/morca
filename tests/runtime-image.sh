@@ -98,12 +98,12 @@ cp examples/toy.mojo "$ctx/pipelines/"
 cat > "$ctx/pixi.toml" << EOF
 [workspace]
 name = "runtime-project"
-channels = ["https://conda.modular.com/max-nightly", "conda-forge"]
+channels = ["https://conda.modular.com/max", "conda-forge"]
 platforms = ["linux-64", "linux-aarch64"]
 preview = ["pixi-build"]
 
 [dependencies]
-mojo-compiler = "==1.3.0.dev2026120205"
+mojo-compiler = "==1.3.0"
 morca-mojo = { git = "$repo", rev = "$rev" }
 EOF
 pixi lock --manifest-path "$ctx/pixi.toml"
