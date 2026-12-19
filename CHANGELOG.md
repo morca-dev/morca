@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.52.0 - 2026-12-19
+
+- **Mojo 1.3.0:** morca and every tin it uses move from the nightly 1.3.0.dev2026120205 to the 1.3.0 release, and flare_mlake to its merge of upstream flare 0.14.0; a project that builds its own morca needs Mojo 1.3.0 too. (#625)
+
 ## 0.51.0 - 2026-12-13
 
 - **Alerts name a likely cause**: a run-failed alert and a watchdog `failing` trip say when an S3 bucket, a host, the network or memory failed, how many attempts of how many pipelines failed the same way in the last hour, and for a bucket what it answers now (`MORCA_NOTIFY_PROBE=0` skips that check).
