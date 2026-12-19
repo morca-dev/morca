@@ -79,8 +79,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-nolibpython_release.conda
       - conda_source: brotli-mojo[8fc8f309] @ git+https://github.com/magmalake/brotli.mojo?rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
       - conda_source: brotli-shim[3f2849c4] @ git+https://github.com/magmalake/brotli.mojo?subdirectory=shim&rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
-      - conda_source: flare_mlake[1927f808] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[a23f0bc9] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[198891cd] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[1dc74624] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: lz4-mojo[f32c182d] @ git+https://github.com/magmalake/lz4.mojo?rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: lz4-shim[1fb40dd0] @ git+https://github.com/magmalake/lz4.mojo?subdirectory=shim&rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: objectstore-mojo[a961d5b7] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -146,8 +146,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-libpython_release.conda
       - conda_source: brotli-mojo[8539df7a] @ git+https://github.com/magmalake/brotli.mojo?rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
       - conda_source: brotli-shim[71107682] @ git+https://github.com/magmalake/brotli.mojo?subdirectory=shim&rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
-      - conda_source: flare_mlake[ecec00ad] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[5bfe3043] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[b0978337] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[5179eeac] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: lz4-mojo[10b79d9d] @ git+https://github.com/magmalake/lz4.mojo?rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: lz4-shim[6c55ea49] @ git+https://github.com/magmalake/lz4.mojo?subdirectory=shim&rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: objectstore-mojo[e7be471c] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -202,8 +202,8 @@ environments:
       - conda: https://conda.modular.com/max/osx-arm64/mojo-compiler-1.3.0-release.conda
       - conda_source: brotli-mojo[02a8b9f4] @ git+https://github.com/magmalake/brotli.mojo?rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
       - conda_source: brotli-shim[d9ba0c9c] @ git+https://github.com/magmalake/brotli.mojo?subdirectory=shim&rev=d9894579cd773a3e275aa1625826161fae500c5a#d9894579cd773a3e275aa1625826161fae500c5a
-      - conda_source: flare_mlake[1f0aa78d] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[87ea4bf3] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[4710348b] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[6b9bfc48] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: lz4-mojo[6c02b8c8] @ git+https://github.com/magmalake/lz4.mojo?rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: lz4-shim[4b5df695] @ git+https://github.com/magmalake/lz4.mojo?subdirectory=shim&rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
       - conda_source: objectstore-mojo[dc830a1a] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -292,8 +292,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mblack-26.8.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-nolibpython_release.conda
       - conda_source: arrow-mlake-mojo[701ce148] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[1927f808] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[a23f0bc9] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[198891cd] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[1dc74624] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[a0f90be7] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: objectstore-mojo[a961d5b7] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
       - conda_source: objectstore-shim[030e57cc] @ git+https://github.com/magmalake/objectstore.mojo?subdirectory=shim&rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -380,8 +380,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mblack-26.8.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-libpython_release.conda
       - conda_source: arrow-mlake-mojo[ef8b87de] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[ecec00ad] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[5bfe3043] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[b0978337] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[5179eeac] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[a6cd4b5d] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: objectstore-mojo[e7be471c] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
       - conda_source: objectstore-shim[b91960c1] @ git+https://github.com/magmalake/objectstore.mojo?subdirectory=shim&rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -455,8 +455,8 @@ environments:
       - conda: https://conda.modular.com/max/osx-arm64/mojo-1.3.0-release.conda
       - conda: https://conda.modular.com/max/osx-arm64/mojo-compiler-1.3.0-release.conda
       - conda_source: arrow-mlake-mojo[2e48a185] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[1f0aa78d] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[87ea4bf3] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[4710348b] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[6b9bfc48] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[4e81581a] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: objectstore-mojo[dc830a1a] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
       - conda_source: objectstore-shim[cf0ed347] @ git+https://github.com/magmalake/objectstore.mojo?subdirectory=shim&rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -695,8 +695,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mblack-26.8.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-nolibpython_release.conda
       - conda_source: arrow-mlake-mojo[701ce148] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[1927f808] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[a23f0bc9] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[198891cd] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[1dc74624] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[a0f90be7] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: mozz_mlake[53dfdd16] @ git+https://github.com/magmalake/mozz_mlake?rev=cf1b6831a2b128fed798215ce691ef8cb63d59e0#cf1b6831a2b128fed798215ce691ef8cb63d59e0
       - conda_source: objectstore-mojo[a961d5b7] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -784,8 +784,8 @@ environments:
       - conda: https://conda.modular.com/max/noarch/mblack-26.8.0-release.conda
       - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-libpython_release.conda
       - conda_source: arrow-mlake-mojo[ef8b87de] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[ecec00ad] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[5bfe3043] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[b0978337] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[5179eeac] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[a6cd4b5d] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: mozz_mlake[fcc7171a] @ git+https://github.com/magmalake/mozz_mlake?rev=cf1b6831a2b128fed798215ce691ef8cb63d59e0#cf1b6831a2b128fed798215ce691ef8cb63d59e0
       - conda_source: objectstore-mojo[e7be471c] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -860,8 +860,8 @@ environments:
       - conda: https://conda.modular.com/max/osx-arm64/mojo-1.3.0-release.conda
       - conda: https://conda.modular.com/max/osx-arm64/mojo-compiler-1.3.0-release.conda
       - conda_source: arrow-mlake-mojo[2e48a185] @ git+https://github.com/magmalake/arrow-mlake.mojo?rev=89322366d9a3ff5fb08180dc834a67316e863b6b#89322366d9a3ff5fb08180dc834a67316e863b6b
-      - conda_source: flare_mlake[1f0aa78d] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-      - conda_source: json_mlake[87ea4bf3] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
+      - conda_source: flare_mlake[4710348b] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+      - conda_source: json_mlake[6b9bfc48] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
       - conda_source: memory-region-mojo[4e81581a] @ git+https://github.com/magmalake/memory-region.mojo?rev=09a07f63bba691ab5ab747dd8b846b437ce33809#09a07f63bba691ab5ab747dd8b846b437ce33809
       - conda_source: mozz_mlake[575abd04] @ git+https://github.com/magmalake/mozz_mlake?rev=cf1b6831a2b128fed798215ce691ef8cb63d59e0#cf1b6831a2b128fed798215ce691ef8cb63d59e0
       - conda_source: objectstore-mojo[dc830a1a] @ git+https://github.com/magmalake/objectstore.mojo?rev=20e7f57881ea3d399969a9e8044ffe397c3dc5f1#20e7f57881ea3d399969a9e8044ffe397c3dc5f1
@@ -5594,8 +5594,8 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libbrotlidec-1.2.1-h5295a6a_1.conda
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libbrotlienc-1.2.1-h2ddc9cb_1.conda
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.7-hc645fd0_0.conda
-- conda_source: flare_mlake[1927f808] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-  version: 0.15.3
+- conda_source: flare_mlake[198891cd] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+  version: 0.16.0
   build: hb0f4dca_0
   subdir: linux-64
   variants:
@@ -5670,8 +5670,8 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
   - conda: https://conda.anaconda.org/conda-forge/linux-64/zlib-1.3.2-hc0fcb76_4.conda
   - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
-- conda_source: flare_mlake[1f0aa78d] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-  version: 0.15.3
+- conda_source: flare_mlake[4710348b] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+  version: 0.16.0
   build: h60d57d3_0
   subdir: osx-arm64
   variants:
@@ -5754,8 +5754,8 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libzlib-1.3.2-hd9a3630_4.conda
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/openssl-3.6.5-h55eecbc_0.conda
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-1.3.2-hd9a3630_4.conda
-- conda_source: flare_mlake[ecec00ad] @ git+https://github.com/magmalake/flare_mlake?rev=142ada8c8d9edb02dda2235a8213e6009ab53264#142ada8c8d9edb02dda2235a8213e6009ab53264
-  version: 0.15.3
+- conda_source: flare_mlake[b0978337] @ git+https://github.com/magmalake/flare_mlake?rev=d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5#d3462d1fdb3d2e54216fa46049ad1e5ff893f9d5
+  version: 0.16.0
   build: he8cfe8b_0
   subdir: linux-aarch64
   variants:
@@ -5831,8 +5831,65 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/openssl-3.6.5-he6ad1d5_0.conda
   - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/zlib-1.3.2-hef77f89_4.conda
   - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
-- conda_source: json_mlake[5bfe3043] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
-  version: 0.6.3
+- conda_source: json_mlake[1dc74624] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
+  version: 0.6.4
+  build: hb0f4dca_0
+  subdir: linux-64
+  variants:
+    target_platform: linux-64
+  depends:
+  - mojo-compiler ==1.3.0
+  - simdjson >=4.2.4,<5
+  - simdjson >=4.6.11,<4.7.0a0
+  - libstdcxx >=16
+  - libgcc >=16
+  constrains:
+  - max-core ==26.8.0
+  license: MIT
+  build_packages:
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_linux-64-2.46.1-default_h4852527_103.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/gcc_impl_linux-64-16.2.0-hf10c6be_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/gcc_linux-64-16.2.0-h0ab548f_4.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/gxx_impl_linux-64-16.2.0-h0d273dc_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/gxx_linux-64-16.2.0-h223162a_4.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libxcrypt-4.4.38-h280c20c_0.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.10.22-h267e890_0_cpython.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
+  - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
+  - conda: https://conda.modular.com/max/linux-64/mojo-compiler-1.3.0-release.conda
+  - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-nolibpython_release.conda
+  host_packages:
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
+  - conda: https://conda.anaconda.org/conda-forge/linux-64/simdjson-4.6.11-h4dbf13b_0.conda
+- conda_source: json_mlake[5179eeac] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
+  version: 0.6.4
   build: he8cfe8b_0
   subdir: linux-aarch64
   variants:
@@ -5889,8 +5946,8 @@ packages:
   - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libgomp-16.2.0-h8acb6b2_8.conda
   - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/libstdcxx-16.2.0-hef695bb_8.conda
   - conda: https://conda.anaconda.org/conda-forge/linux-aarch64/simdjson-4.6.11-h45ce4d5_0.conda
-- conda_source: json_mlake[87ea4bf3] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
-  version: 0.6.3
+- conda_source: json_mlake[6b9bfc48] @ git+https://github.com/magmalake/json_mlake?rev=f9414da0aaa3bc060e1c951779b84d63150058c9#f9414da0aaa3bc060e1c951779b84d63150058c9
+  version: 0.6.4
   build: h60d57d3_0
   subdir: osx-arm64
   variants:
@@ -5955,63 +6012,6 @@ packages:
   host_packages:
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/libcxx-23.1.7-hc645fd0_0.conda
   - conda: https://conda.anaconda.org/conda-forge/osx-arm64/simdjson-4.6.11-hfbe1efa_0.conda
-- conda_source: json_mlake[a23f0bc9] @ git+https://github.com/magmalake/json_mlake?rev=6a0bba6536d60c41fdb281f4606637fe0143888c#6a0bba6536d60c41fdb281f4606637fe0143888c
-  version: 0.6.3
-  build: hb0f4dca_0
-  subdir: linux-64
-  variants:
-    target_platform: linux-64
-  depends:
-  - mojo-compiler ==1.3.0
-  - simdjson >=4.2.4,<5
-  - simdjson >=4.6.11,<4.7.0a0
-  - libstdcxx >=16
-  - libgcc >=16
-  constrains:
-  - max-core ==26.8.0
-  license: MIT
-  build_packages:
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/binutils_linux-64-2.46.1-default_h4852527_103.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/bzip2-1.0.8-hda65f42_10.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/gcc_impl_linux-64-16.2.0-hf10c6be_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/gcc_linux-64-16.2.0-h0ab548f_4.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/gxx_impl_linux-64-16.2.0-h0d273dc_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/gxx_linux-64-16.2.0-h223162a_4.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libexpat-2.11.0-hd2095e1_0.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libffi-3.7.0-h81df57d_1.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/liblzma-5.8.5-h7cc23a3_0.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libnsl-2.0.1-hb9d3cd8_1.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libsanitizer-16.2.0-h3048135_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libsqlite-3.55.0-h0737f62_100.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libuuid-2.42.4-hcfc3c73_1.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libxcrypt-4.4.38-h280c20c_0.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-hc0fcb76_4.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/ncurses-6.6-hdb14827_1.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/openssl-3.6.5-h781a0a9_0.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/python-3.10.22-h267e890_0_cpython.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/readline-8.3-h45f7bd0_2.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-16.2.0-he3ce08f_108.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-16.2.0-h86e191b_108.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda
-  - conda: https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda
-  - conda: https://conda.modular.com/max/linux-64/mojo-compiler-1.3.0-release.conda
-  - conda: https://conda.modular.com/max/noarch/mojo-python-1.3.0-nolibpython_release.conda
-  host_packages:
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_8.conda
-  - conda: https://conda.anaconda.org/conda-forge/linux-64/simdjson-4.6.11-h4dbf13b_0.conda
 - conda_source: lz4-mojo[10b79d9d] @ git+https://github.com/magmalake/lz4.mojo?rev=e27df2bab7f71ec32d031dcddfeab588c86662e2#e27df2bab7f71ec32d031dcddfeab588c86662e2
   version: 0.2.4
   build: he8cfe8b_0
