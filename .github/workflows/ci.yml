@@ -605,7 +605,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/roaring.mojo, ref: d92942f84c5d20ac599e78720400ae7b3b52e195, path: roaring.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: 20e7f57881ea3d399969a9e8044ffe397c3dc5f1, path: objectstore.mojo}
+        with: {repository: magmalake/objectstore.mojo, ref: 4213c3cb388ce0c1ee03e97759fc7af5bed805e9, path: objectstore.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/zstd.mojo, ref: fc95864a0e5c42ba13f5b45d839953215a734d21, path: zstd.mojo}
       - uses: actions/checkout@v4
@@ -703,7 +703,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/roaring.mojo, ref: d92942f84c5d20ac599e78720400ae7b3b52e195, path: roaring.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: 20e7f57881ea3d399969a9e8044ffe397c3dc5f1, path: objectstore.mojo, persist-credentials: false}
+        with: {repository: magmalake/objectstore.mojo, ref: 4213c3cb388ce0c1ee03e97759fc7af5bed805e9, path: objectstore.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/zstd.mojo, ref: fc95864a0e5c42ba13f5b45d839953215a734d21, path: zstd.mojo, persist-credentials: false}
       - uses: actions/checkout@v4

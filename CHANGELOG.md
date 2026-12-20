@@ -5,6 +5,7 @@
 ### Changed
 
 - Pins iceberg-mojo 0.14.2, dista-mojo 0.9.2.
+- objectstore-mojo 0.6.2: libcurl connections stay open when their thread exits, and requests use HTTP/1.1 only, so a batch spreads over its connections.
 
 ## 0.52.0 - 2026-12-19
 
