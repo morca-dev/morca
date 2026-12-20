@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.52.1 - 2026-12-20
+
+### Changed
+
+- Pins iceberg-mojo 0.14.2, dista-mojo 0.9.2.
+
 ## 0.52.0 - 2026-12-19
 
 - **Mojo 1.3.0:** morca and every tin it uses move from the nightly 1.3.0.dev2026120205 to the 1.3.0 release, and flare_mlake to its merge of upstream flare 0.14.0; a project that builds its own morca needs Mojo 1.3.0 too. (#625)
