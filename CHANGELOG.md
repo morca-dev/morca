@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.52.2 - 2026-12-21
+
+### Changed
+
+- Pins objectstore-mojo 0.7.0, iceberg-mojo 0.15.0, dista-mojo 0.9.3.
+
 ## 0.52.1 - 2026-12-20
 
 ### Changed
