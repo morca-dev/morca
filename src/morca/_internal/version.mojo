@@ -18,7 +18,7 @@ and no `"morca"`; `morca register` refuses a protocol it doesn't speak.
 from std.os import getenv
 from json import Value, loads
 
-comptime MORCA_VERSION = "0.52.2"
+comptime MORCA_VERSION = "0.52.3"
 """morca-mojo's version: pixi.toml's `[package] version`."""
 
 comptime PROTOCOL_VERSION = 1
