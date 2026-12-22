@@ -222,7 +222,7 @@ struct PosixTZ(Copyable, Movable):
 
     def last_change(self, t: Int64) -> Int64:
         """The latest change at or before `t`; `Int64.MIN` if none."""
-        var best = Int64.MIN
+        var best = Int64.min
         if not self.has_dst:
             return best
         var year = Civil.of(t + Int64(self.std)).year
@@ -340,7 +340,7 @@ struct Zone(Copyable, Movable):
 
     def last_change(self, t: Int64) -> Int64:
         """The latest transition at or before `t`; `Int64.MIN` if none."""
-        var best = Int64.MIN
+        var best = Int64.min
         var n = len(self.times)
         if self.footer and (n == 0 or t >= self.times[n - 1]):
             best = self.footer.value().last_change(t)

@@ -152,7 +152,7 @@ struct _Shared(Movable):
         self.cache = DataCache(max_bytes)
 
 
-comptime _SharedPtr = Pointer[_Shared, MutUntrackedOrigin]
+comptime _SharedPtr = Pointer[_Shared, MutUnsafeUntrackedOrigin]
 
 
 def _reason(status: Int) -> String:

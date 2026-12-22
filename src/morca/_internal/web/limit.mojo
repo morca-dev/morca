@@ -265,7 +265,7 @@ def _refusal(v: Verdict) -> Response:
     return resp^
 
 
-comptime _TablePtr = Pointer[ClientTable, MutUntrackedOrigin]
+comptime _TablePtr = Pointer[ClientTable, MutUnsafeUntrackedOrigin]
 
 
 @fieldwise_init

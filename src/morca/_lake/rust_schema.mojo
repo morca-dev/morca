@@ -82,7 +82,7 @@ def _cstr(addr: Int) -> String:
     if addr == 0:
         return String()
     return String(
-        unsafe_from_utf8_ptr=Pointer[UInt8, ImmUntrackedOrigin](
+        unsafe_from_utf8_ptr=Pointer[UInt8, ImmUnsafeUntrackedOrigin](
             unsafe_from_address=addr
         )
     )
@@ -90,7 +90,9 @@ def _cstr(addr: Int) -> String:
 
 def _read_c(mut tree: SchemaTree, addr: Int, path: String) raises -> Int:
     """Reads the `ArrowSchema` at `addr` and its children into `tree`."""
-    var s = Pointer[CArrowSchema, MutUntrackedOrigin](unsafe_from_address=addr)
+    var s = Pointer[CArrowSchema, MutUnsafeUntrackedOrigin](
+        unsafe_from_address=addr
+    )
     var name = _cstr(s[].name)
     var at = String(path, ".", name) if path else name
     var fmt = _cstr(s[].format)
@@ -101,7 +103,7 @@ def _read_c(mut tree: SchemaTree, addr: Int, path: String) raises -> Int:
         raise Error("column ", at, " has a type morca can't read: ", e)
     var kids = List[Int]()
     for i in range(Int(s[].n_children)):
-        var child = Pointer[Int, MutUntrackedOrigin](
+        var child = Pointer[Int, MutUnsafeUntrackedOrigin](
             unsafe_from_address=s[].children + 8 * i
         )[]
         kids.append(_read_c(tree, child, at))
@@ -120,14 +122,14 @@ def _read_c(mut tree: SchemaTree, addr: Int, path: String) raises -> Int:
 def stream_tree(stream_schema: Int) raises -> SchemaTree:
     """The schema of a worker's stream, an `ArrowSchema` address."""
     var tree = SchemaTree("the worker's schema", False)
-    var s = Pointer[CArrowSchema, MutUntrackedOrigin](
+    var s = Pointer[CArrowSchema, MutUnsafeUntrackedOrigin](
         unsafe_from_address=stream_schema
     )
     var fmt = _cstr(s[].format)
     if parse_format(fmt).id != AT_STRUCT:
         raise Error("the stream's schema isn't a struct of columns")
     for i in range(Int(s[].n_children)):
-        var child = Pointer[Int, MutUntrackedOrigin](
+        var child = Pointer[Int, MutUnsafeUntrackedOrigin](
             unsafe_from_address=s[].children + 8 * i
         )[]
         tree.roots.append(_read_c(tree, child, ""))

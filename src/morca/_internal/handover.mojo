@@ -134,7 +134,7 @@ struct _State(Movable):
         self.why = String()
 
 
-comptime _Ptr = Pointer[NoneType, MutUntrackedOrigin]
+comptime _Ptr = Pointer[NoneType, MutUnsafeUntrackedOrigin]
 
 
 def _init() -> Optional[_Ptr]:
@@ -151,11 +151,11 @@ def _keep(p: Optional[_Ptr]):
     pass
 
 
-def _state() -> Optional[Pointer[_State, MutUntrackedOrigin]]:
+def _state() -> Optional[Pointer[_State, MutUnsafeUntrackedOrigin]]:
     var p = _get_global["MORCA_OUTDATED_STATE", _init, _keep]()
     if not p:
         return None
-    return Pointer[_State, MutUntrackedOrigin](
+    return Pointer[_State, MutUnsafeUntrackedOrigin](
         unsafe_from_address=Int(p.value())
     )
 

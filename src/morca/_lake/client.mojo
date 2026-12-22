@@ -333,7 +333,7 @@ struct _Loaded(Movable):
             self.error = String(e)
 
 
-comptime _Ptr = Pointer[NoneType, MutUntrackedOrigin]
+comptime _Ptr = Pointer[NoneType, MutUnsafeUntrackedOrigin]
 
 
 def _init() -> Optional[_Ptr]:

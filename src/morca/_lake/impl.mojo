@@ -464,7 +464,7 @@ struct _OpenFile(Movable):
         return (written^, out^)
 
 
-comptime _OpenPtr = Pointer[_OpenFile, MutUntrackedOrigin]
+comptime _OpenPtr = Pointer[_OpenFile, MutUnsafeUntrackedOrigin]
 
 
 struct _Groups(Movable):
