@@ -23,12 +23,12 @@ cp examples/toy.mojo "$dir/pipelines/"
 cat > "$dir/pixi.toml" << EOF
 [workspace]
 name = "example-project"
-channels = ["https://conda.modular.com/max", "conda-forge"]
+channels = ["https://conda.modular.com/max-nightly", "https://conda.modular.com/max", "conda-forge"]
 platforms = ["linux-64", "linux-aarch64"]
 preview = ["pixi-build"]
 
 [dependencies]
-mojo-compiler = "==1.3.0"
+mojo-compiler = "==1.4.0.dev2026122109"
 morca-mojo = { git = "$repo", rev = "$rev" }
 
 [tasks]
