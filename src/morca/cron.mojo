@@ -234,7 +234,7 @@ def _resolve(local: Int64, zone: Zone, after: Int64) -> Optional[Int64]:
         if o2 not in offsets:
             offsets.append(o2)
     var first = Optional[Int64](None)
-    var latest = Int64.MIN
+    var latest = Int64.min
     for o in offsets:
         var t = local - Int64(o)
         if t > latest:

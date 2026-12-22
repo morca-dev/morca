@@ -87,18 +87,20 @@ comptime MODE_BY_STEP = 2
 
 
 def get_int(block: Int, at: Int) -> Int:
-    return Pointer[Int, MutUntrackedOrigin](unsafe_from_address=block + at)[]
+    return Pointer[Int, MutUnsafeUntrackedOrigin](
+        unsafe_from_address=block + at
+    )[]
 
 
 def put_int(block: Int, at: Int, v: Int):
-    Pointer[Int, MutUntrackedOrigin](unsafe_from_address=block + at)[] = v
+    Pointer[Int, MutUnsafeUntrackedOrigin](unsafe_from_address=block + at)[] = v
 
 
 def text_of(addr: Int, n: Int) -> String:
     """A copy of the `n` bytes at `addr`, as a String."""
     if n <= 0 or addr == 0:
         return String()
-    var p = Pointer[UInt8, ImmUntrackedOrigin](unsafe_from_address=addr)
+    var p = Pointer[UInt8, ImmUnsafeUntrackedOrigin](unsafe_from_address=addr)
     var buf = List[UInt8](capacity=n)
     for i in range(n):
         buf.append(p[unsafe_offset=i])
@@ -110,7 +112,7 @@ def bytes_of(addr: Int, n: Int) -> List[UInt8]:
     var buf = List[UInt8](capacity=max(n, 0))
     if n <= 0 or addr == 0:
         return buf^
-    var p = Pointer[UInt8, ImmUntrackedOrigin](unsafe_from_address=addr)
+    var p = Pointer[UInt8, ImmUnsafeUntrackedOrigin](unsafe_from_address=addr)
     for i in range(n):
         buf.append(p[unsafe_offset=i])
     return buf^
@@ -129,7 +131,7 @@ def alloc_bytes(b: Span[UInt8, _]) -> Int:
 
 def free_text(addr: Int):
     if addr != 0:
-        Pointer[UInt8, MutUntrackedOrigin](
+        Pointer[UInt8, MutUnsafeUntrackedOrigin](
             unsafe_from_address=addr
         ).unsafe_free()
 
@@ -161,7 +163,7 @@ struct Slots(Movable):
         return get_int(self.addr, 8 * i)
 
     def __deinit__(deinit self):
-        Pointer[Int, MutUntrackedOrigin](
+        Pointer[Int, MutUnsafeUntrackedOrigin](
             unsafe_from_address=self.addr
         ).unsafe_free()
 
@@ -213,7 +215,7 @@ struct Enc(Movable, Sized):
         return len(self.buf)
 
 
-comptime RawDec = Dec[ImmUntrackedOrigin]
+comptime RawDec = Dec[ImmUnsafeUntrackedOrigin]
 """A `Dec` over bytes the other side handed over, at an address: they're
 valid for the call (or until the host's next callback), which the compiler
 can't check."""
@@ -255,7 +257,7 @@ struct Dec[origin: ImmOrigin]:
             )
 
     def _at(self, i: Int) -> UInt8:
-        return Pointer[UInt8, ImmUntrackedOrigin](
+        return Pointer[UInt8, ImmUnsafeUntrackedOrigin](
             unsafe_from_address=self.addr
         )[unsafe_offset=i]
 

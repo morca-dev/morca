@@ -172,17 +172,17 @@ def _move_array(array: Int) -> Int:
     at byte 64, zeroed)."""
     var p = unsafe_alloc[Int](10)
     for i in range(10):
-        p[unsafe_offset=i] = Pointer[Int, MutUntrackedOrigin](
+        p[unsafe_offset=i] = Pointer[Int, MutUnsafeUntrackedOrigin](
             unsafe_from_address=array + 8 * i
         )[]
-    Pointer[Int, MutUntrackedOrigin](unsafe_from_address=array + 64)[] = 0
+    Pointer[Int, MutUnsafeUntrackedOrigin](unsafe_from_address=array + 64)[] = 0
     return Int(p)
 
 
 def _columns(schema: Int) -> Int:
     """How many columns the `ArrowSchema` at `schema` has."""
     return Int(
-        Pointer[CArrowSchema, MutUntrackedOrigin](
+        Pointer[CArrowSchema, MutUnsafeUntrackedOrigin](
             unsafe_from_address=schema
         )[].n_children
     )

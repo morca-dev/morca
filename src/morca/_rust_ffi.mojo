@@ -142,7 +142,7 @@ def _cstring(addr: Int) -> String:
     if addr == 0:
         return String()
     return String(
-        unsafe_from_utf8_ptr=Pointer[UInt8, ImmUntrackedOrigin](
+        unsafe_from_utf8_ptr=Pointer[UInt8, ImmUnsafeUntrackedOrigin](
             unsafe_from_address=addr
         )
     )
@@ -151,7 +151,7 @@ def _cstring(addr: Int) -> String:
 def _text(addr: Int, n: Int) -> String:
     """`n` UTF-8 bytes at `addr`, copied."""
     var buf = List[UInt8](capacity=n)
-    var p = Pointer[UInt8, ImmUntrackedOrigin](unsafe_from_address=addr)
+    var p = Pointer[UInt8, ImmUnsafeUntrackedOrigin](unsafe_from_address=addr)
     for i in range(n):
         buf.append(p[unsafe_offset=i])
     return String(unsafe_from_utf8=Span(buf))
@@ -176,17 +176,19 @@ def _zeroed(n: Int) -> Int:
 
 def _free(addr: Int):
     if addr != 0:
-        Pointer[Int64, MutUntrackedOrigin](
+        Pointer[Int64, MutUnsafeUntrackedOrigin](
             unsafe_from_address=addr
         ).unsafe_free()
 
 
 def _put_int(block: Int, at: Int, v: Int):
-    Pointer[Int, MutUntrackedOrigin](unsafe_from_address=block + at)[] = v
+    Pointer[Int, MutUnsafeUntrackedOrigin](unsafe_from_address=block + at)[] = v
 
 
 def _get_int(block: Int, at: Int) -> Int:
-    return Pointer[Int, MutUntrackedOrigin](unsafe_from_address=block + at)[]
+    return Pointer[Int, MutUnsafeUntrackedOrigin](
+        unsafe_from_address=block + at
+    )[]
 
 
 def secrets_json() -> String:
@@ -207,9 +209,9 @@ def secrets_json() -> String:
 # --- the callbacks, on the step's thread ---
 
 
-def _ctx_of(host: Int) -> Pointer[Ctx, ImmUntrackedOrigin]:
+def _ctx_of(host: Int) -> Pointer[Ctx, ImmUnsafeUntrackedOrigin]:
     """The `Ctx` the call borrows: the callbacks only log, which reads it."""
-    return Pointer[Ctx, ImmUntrackedOrigin](
+    return Pointer[Ctx, ImmUnsafeUntrackedOrigin](
         unsafe_from_address=_get_int(host, 0)
     )
 
@@ -299,8 +301,10 @@ def _output_dir() raises -> String:
 # --- the stop flag's thread ---
 
 
-def _flag(addr: Int) -> Pointer[Atomic[Int32], MutUntrackedOrigin]:
-    return Pointer[Atomic[Int32], MutUntrackedOrigin](unsafe_from_address=addr)
+def _flag(addr: Int) -> Pointer[Atomic[Int32], MutUnsafeUntrackedOrigin]:
+    return Pointer[Atomic[Int32], MutUnsafeUntrackedOrigin](
+        unsafe_from_address=addr
+    )
 
 
 def _watch(arg: OpaquePtr) -> OpaquePtr:
@@ -308,7 +312,7 @@ def _watch(arg: OpaquePtr) -> OpaquePtr:
     third says so, until the done flag in its second is set."""
     var base = Int(arg)
     var done = AtomicFlag.at(base + 8)
-    var stop_when = Pointer[StopFn, MutUntrackedOrigin](
+    var stop_when = Pointer[StopFn, MutUnsafeUntrackedOrigin](
         unsafe_from_address=base + 16
     )[]
     while not done.is_set():
@@ -364,7 +368,7 @@ struct WorkerCall[mut: Bool, //, origin: Origin[mut=mut]](Movable):
         self.reported = OwnedPointer(Reported(self.output_dir.copy()))
         _put_int(self.host, 0, Int(self._ctx))
         _put_int(self.host, 16, Int(Pointer(to=self.reported[])))
-        Pointer[StopFn, MutUntrackedOrigin](
+        Pointer[StopFn, MutUnsafeUntrackedOrigin](
             unsafe_from_address=self.watch + 16
         )[] = stop_when
         var c = self.context
@@ -385,18 +389,18 @@ struct WorkerCall[mut: Bool, //, origin: Origin[mut=mut]](Movable):
         _put_int(c, 72, step_version)
         _put_int(c, 80, self.watch)
         _put_int(c, 88, self.host)
-        Pointer[_LogFn, MutUntrackedOrigin](
+        Pointer[_LogFn, MutUnsafeUntrackedOrigin](
             unsafe_from_address=c + 96
         )[] = _on_log
-        Pointer[_ProgressFn, MutUntrackedOrigin](
+        Pointer[_ProgressFn, MutUnsafeUntrackedOrigin](
             unsafe_from_address=c + 104
         )[] = _on_progress
-        Pointer[_MetricFn, MutUntrackedOrigin](
+        Pointer[_MetricFn, MutUnsafeUntrackedOrigin](
             unsafe_from_address=c + 112
         )[] = _on_metric
         self.strings.append(_c(self.output_dir))
         _put_int(c, 120, Int(self.strings[len(texts)].unsafe_ptr()))
-        Pointer[_AddFileFn, MutUntrackedOrigin](
+        Pointer[_AddFileFn, MutUnsafeUntrackedOrigin](
             unsafe_from_address=c + 128
         )[] = _on_add_file
         self.watcher = ThreadHandle.spawn[_watch](opaque_ptr(self.watch))

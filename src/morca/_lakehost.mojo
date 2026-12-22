@@ -176,7 +176,7 @@ def _on_error(state: Int, out_n: Int) abi("C") -> Int:
 
 
 def _put_fn[FT: TrivialRegisterPassable](block: Int, at: Int, f: FT):
-    Pointer[FT, MutUntrackedOrigin](unsafe_from_address=block + at)[] = f
+    Pointer[FT, MutUnsafeUntrackedOrigin](unsafe_from_address=block + at)[] = f
 
 
 struct HostBlock[mut: Bool, //, origin: Origin[mut=mut]](Hosting, Movable):
@@ -220,11 +220,11 @@ struct HostBlock[mut: Bool, //, origin: Origin[mut=mut]](Hosting, Movable):
         return self._ctx[]
 
     def __deinit__(deinit self):
-        var st = Pointer[_HostState, MutUntrackedOrigin](
+        var st = Pointer[_HostState, MutUnsafeUntrackedOrigin](
             unsafe_from_address=self._state
         )
         st.unsafe_deinit_pointee()
         st.unsafe_free()
-        Pointer[Int, MutUntrackedOrigin](
+        Pointer[Int, MutUnsafeUntrackedOrigin](
             unsafe_from_address=self._addr
         ).unsafe_free()

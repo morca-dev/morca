@@ -269,12 +269,12 @@ struct Dying[S: RunStore](Movable, Store):
     """`S`, but the process "dies" before its `at`-th write: that write and
     every later one raise, as if killed."""
 
-    var store: Pointer[Self.S, MutUntrackedOrigin]
+    var store: Pointer[Self.S, MutUnsafeUntrackedOrigin]
     var at: Int
     var writes: Int
 
     def __init__(out self, mut store: Self.S, at: Int):
-        self.store = Pointer[Self.S, MutUntrackedOrigin](
+        self.store = Pointer[Self.S, MutUnsafeUntrackedOrigin](
             unsafe_from_address=Int(Pointer(to=store))
         )
         self.at = at

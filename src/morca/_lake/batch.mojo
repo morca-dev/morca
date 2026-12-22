@@ -85,7 +85,7 @@ struct BatchBuilder(Movable):
         self.arena = b.arena.copy()  # its own memory: it grows
         self.roots = b.roots.copy()
         self.names = Dict[String, Int]()
-        for r in self.roots:
+        for r in self.roots.copy():
             self._index(r, self.arena.nodes[r].name.copy())
 
     def _index(mut self, node: Int, full: String):
