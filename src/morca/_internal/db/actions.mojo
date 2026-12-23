@@ -3,6 +3,7 @@ and cancelled from the UI and the command line."""
 
 from postgres import Connection, Params, Transaction
 
+from morca._internal.db.expiry import lost_snapshots_sql
 from morca._internal.db.live import ordered_runs, stalled_sql
 from morca._internal.db.scheduler import RETRIED
 
@@ -61,6 +62,9 @@ struct Resumable(Copyable, Movable):
     """Its pipeline's registration now."""
     var has_binary: Bool
     var stalled: Bool
+    var lost_snapshots: Bool
+    """Whether it was cancelled so long ago that snapshots it read or
+    committed may have been expired (`lost_snapshots_sql`)."""
 
 
 def resumable(mut conn: Connection, run: Int) raises -> Optional[Resumable]:
@@ -72,7 +76,12 @@ def resumable(mut conn: Connection, run: Int) raises -> Optional[Resumable]:
             " current,",
             " p.binary_path IS NOT NULL AS has_binary, ",
             stalled_sql(),
-            " AS stalled FROM orca.runs r JOIN orca.pipelines p ON p.name =",
+            " AS stalled, ",
+            lost_snapshots_sql("r"),
+            (
+                " AS lost_snapshots FROM orca.runs r JOIN orca.pipelines p ON"
+                " p.name ="
+            ),
             " r.pipeline WHERE r.id = $1",
         ),
         Params().int64(Int64(run)),
@@ -87,12 +96,14 @@ def resumable(mut conn: Connection, run: Int) raises -> Optional[Resumable]:
         r.text("current"),
         r.bool("has_binary"),
         r.bool("stalled"),
+        r.bool("lost_snapshots"),
     )
 
 
 def requeue(mut conn: Connection, run: Int, allow_new_code: Bool) raises -> Int:
     """Queues `run` again if it's failed, cancelled, deferred or stalled
-    (`stalled_sql`); returns how many runs (0 or 1)."""
+    (`stalled_sql`), and not cancelled so long ago that its snapshots may be
+    gone (`lost_snapshots_sql`); returns how many runs (0 or 1)."""
     return conn.execute(
         String(
             "UPDATE orca.runs SET status = 'queued', owner = NULL, heartbeat =",
@@ -103,7 +114,8 @@ def requeue(mut conn: Connection, run: Int, allow_new_code: Bool) raises -> Int:
             ),
             " 'cancelled', 'deferred') OR ",
             stalled_sql(),
-            ")",
+            ") AND NOT ",
+            lost_snapshots_sql(),
         ),
         Params().int64(Int64(run)).bool(allow_new_code),
     )

@@ -20,6 +20,7 @@ from std.os import getenv
 
 import morca._internal.db.actions as actions_db
 import morca._internal.db.starting as starting_db
+from morca._internal.db.expiry import CANCELLED_DAYS
 from morca._internal.db.live import live_runs
 from morca.name import parse_names
 from morca._internal.pause import set_paused
@@ -155,7 +156,8 @@ def resume_run(mut db: State, run: Int, allow_new_code: Bool) raises -> Outcome:
     scheduler resumes it at what's unfinished (a deferred one now rather
     than when it asked). A run whose pipeline's code has changed
     since is refused until `allow_new_code`, which the scheduler passes on
-    as `--allow-new-code`."""
+    as `--allow-new-code`. One cancelled over `CANCELLED_DAYS` ago that read
+    or committed a snapshot is refused: an expiry may have removed it."""
     var got = actions_db.resumable(db.conn, run)
     guard case .some(r) = got else:
         return Outcome.no(String("no run ", run))
@@ -176,6 +178,18 @@ def resume_run(mut db: State, run: Int, allow_new_code: Bool) raises -> Outcome:
                     "; only a failed, cancelled, deferred or stalled run can be"
                     " resumed"
                 ),
+            )
+        )
+    if r.lost_snapshots:
+        return Outcome.no(
+            String(
+                "run ",
+                run,
+                " was cancelled more than ",
+                CANCELLED_DAYS,
+                " days ago, so table snapshots it read or committed may have",
+                " been expired, and resuming it could commit the same rows",
+                " again; rerun it from a step instead",
             )
         )
     if not r.has_binary:

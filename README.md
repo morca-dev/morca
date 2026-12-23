@@ -85,6 +85,7 @@ pixi run -e data test-append-files   # files written in dista tasks, committed o
 pixi run -e data test-taxi     # examples/taxi on two sliced TLC months
 pixi run -e data test-lineage  # lineage over three pipelines' tables
 pixi run -e data test-dataview # a dataset's Data tab: schema, partitions, rows, chart, CSV
+pixi run -e data test-expire-cancelled   # a cancelled run resumed, and a rerun, after an expiry
 pixi run -e data test-expire   # snapshot expiry: morca expire, morca_maintain, the scheduler's sweep
 pixi run -e data test-sensors  # sensors and a rebuild, with the scheduler running
 pixi run -e data test-lineage-s3   # lineage, and sensors (test-sensors-s3), over MinIO
@@ -123,7 +124,7 @@ pixi run morca && ./build/morca register ./build/toy && ./build/morca scheduler 
 ./build/morca --remote morca.example.com backfill taxi 2024-03   # then backfill, pause, cancel, resume, rerun, status there
 ./build/morca lineage lake.report   # what a dataset's latest snapshot was made from, and what was made from it
 ./build/morca rebuild raw.events 2024-03   # rerun every pipeline downstream of a dataset, in order
-./build/morca expire raw.events --older-than 7d   # drop old snapshots (or --all, by each table's policy), keeping what live runs need
+./build/morca expire raw.events --older-than 7d   # drop old snapshots (or --all, by each table's policy), keeping what live runs need, and for 30 days what cancelled ones do
 ./build/morca expire raw.events --remove-orphans --dry-run   # and what it would remove of the files no metadata names, over three days old (--orphans-older-than); without --dry-run, removes them
 docker build -f deploy/Dockerfile -t morca:dev . && kubectl apply -f deploy/k8s/   # on Kubernetes
 tests/kind.sh                  # that, on a kind cluster: each run on a dista cluster of its own
