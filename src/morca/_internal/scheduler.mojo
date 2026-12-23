@@ -267,6 +267,7 @@ from morca._internal.queueing import (
     _last_line,
     backfill,
 )
+from morca._lake.orphan import ORPHANS_LEFT
 
 comptime _BUDGET_LOCK = 0x6F726362  # "orcb"
 """Held while a start is weighed against `MORCA_VCPU_BUDGET`."""
@@ -352,6 +353,10 @@ struct Scheduler(Movable):
     var expire_seconds: Float64
     """How often every dataset is expired by its own policy
     (`MORCA_EXPIRE_HOURS`, 24; 0 turns it off)."""
+    var orphan_age: String
+    """How old a file no metadata names must be for the sweep to remove it
+    (`MORCA_EXPIRE_ORPHAN_HOURS`, at least 24), in milliseconds; empty, the
+    default, removes none."""
     var maintain: String
     """The `morca_maintain` binary that expires, or empty for none."""
     var _expire_next: Int
@@ -485,6 +490,10 @@ struct Scheduler(Movable):
         self._spawned = Dict[Int, Tuple[Int, Int, String]]()
         self.expire_seconds = Float64(getenv("MORCA_EXPIRE_HOURS", "24")) * 3600
         self.maintain = maintain_binary() if self.expire_seconds > 0 else ""
+        var orphan_hours = Float64(getenv("MORCA_EXPIRE_ORPHAN_HOURS", "0"))
+        self.orphan_age = String()
+        if orphan_hours > 0:
+            self.orphan_age = String(Int(orphan_hours * 3_600_000))
         # The first sweep a few minutes after starting
         # (`MORCA_EXPIRE_DELAY_SECONDS`, 300), not at once: a scheduler
         # restarted in a loop shouldn't expire on every start.
@@ -1203,13 +1212,19 @@ struct Scheduler(Movable):
         _ = flush_notify(self.db)
 
     def _ask(
-        mut self, job: String, what: String, argv: List[String]
+        mut self,
+        job: String,
+        what: String,
+        argv: List[String],
+        expiry: Bool = False,
     ) raises -> Optional[String]:
         """What `argv` printed, once it has ended: started the first time
         `job` is asked for, and checked on by later calls, which get None
         while it's going (unless `wait_for_binaries`). One that exits
         non-zero raises `<what> exited <code>: <output>`; one going longer
-        than `MORCA_BINARY_SECONDS` is killed, and raises saying so."""
+        than `MORCA_BINARY_SECONDS` is killed, and raises saying so. An
+        `expiry` may be done though the orphan removal after it isn't: its
+        output says so, and is returned (or, if killed, in the error)."""
         if job not in self._asked:
             self._asked[job] = Capture.start(argv)
         var limit = binary_seconds()
@@ -1217,11 +1232,14 @@ struct Scheduler(Movable):
             var c = self._asked.pop(job)
             if c.ended():
                 var out = c.output()
-                if c.code != 0:
+                if c.code != 0 and not (expiry and c.code == ORPHANS_LEFT):
                     raise Error(what, " exited ", c.code, ": ", out)
                 return out^
             if limit > 0 and c.seconds() > limit:
+                var so_far = c.so_far() if expiry else String()
                 c.kill()
+                if so_far:
+                    raise Error(c.timed_out(limit), "; it printed: ", so_far)
                 raise c.timed_out(limit)
             self._asked[job] = c^
             if not self.wait_for_binaries:
@@ -1232,7 +1250,8 @@ struct Scheduler(Movable):
         """Every `expire_seconds`, expires each dataset morca commits to by
         the table's own `history.expire.*` properties, one at a time in the
         background (`morca_maintain expire --if-policy`), with the snapshots
-        live runs need retained (`morca._internal.expiry.retained`). `morca tick` waits
+        live runs need retained (`morca._internal.expiry.retained`), and, with
+        `MORCA_EXPIRE_ORPHAN_HOURS`, removes its orphans. `morca tick` waits
         for the whole sweep."""
         if self.expire_seconds <= 0 or not self.maintain:
             return
@@ -1249,10 +1268,18 @@ struct Scheduler(Movable):
             var job = String("expire ", ds)
             var argv = List[String]()
             if job not in self._asked:
-                argv = expire_argv(self.db, self.maintain, ds)
+                argv = expire_argv(
+                    self.db,
+                    self.maintain,
+                    ds,
+                    remove_orphans=Bool(self.orphan_age),
+                    orphans_older_than=self.orphan_age,
+                )
             var out: Optional[String]
             try:
-                out = self._ask(job, String("morca: expire ", ds), argv)
+                out = self._ask(
+                    job, String("morca: expire ", ds), argv, expiry=True
+                )
             except e:
                 _ = self._expiring.pop(0)
                 raise e

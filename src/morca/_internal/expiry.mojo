@@ -22,6 +22,31 @@ read Postgres only, so they still show an expired snapshot, what made it
 and what it was made from; but the snapshot itself is gone from the table,
 so it can no longer be read (time travel, `use_snapshot`), and a `rebuild`
 reruns the pipelines from the current data, not from it.
+
+**Orphans.** With `--remove-orphans` (or, for the scheduler's sweep,
+`MORCA_EXPIRE_ORPHAN_HOURS`) the expiry is followed by the removal of files
+in the table's directories that no metadata names. A file a run has written
+and not committed is one of those, and its age says nothing of whether the
+run still will. `orphan_hold` finds since when such files may have been
+written, and everything modified after that is kept:
+
+- **a running run** may commit whatever it has written since it was made,
+  however long it goes on, and so may one that ended in the last hour,
+  whose process may have been in the middle of a commit;
+- **a run that isn't running** has lost what its attempts held in memory: a
+  resume writes those files again. But a step's output is kept, and one
+  that holds data file entries (`DataFiles`) is handed to the next step,
+  which commits them. A failed, deferred or cancelled run can be resumed at
+  any time, and a rerun copies the outputs of the run it's from. So one that
+  hasn't succeeded holds the files since the run that made such an output,
+  which is known by the table's path being in it, as an entry has its
+  file's whole path.
+
+What isn't seen: a run recorded elsewhere (in memory, in SQLite, in another
+database over the same warehouse) or another writer, which only the age
+protects; an output that names files in some form of its own (compressed,
+say); and a rerun, asked for later, of a run that succeeded without
+committing the files its output names.
 """
 
 from std.os import getenv
@@ -31,6 +56,7 @@ from std.sys import argv
 import morca._internal.db.expiry as expiry_db
 
 from morca._internal.state import State
+from morca._lake.names import dataset_path
 
 
 comptime MAINTAIN_BINARY = String("morca_maintain")
@@ -39,6 +65,12 @@ comptime MAINTAIN_BINARY = String("morca_maintain")
 def retained(mut db: State, dataset: String) raises -> List[Int64]:
     """The snapshots of `dataset` morca still needs (see the module doc)."""
     return expiry_db.retained(db.conn, dataset)
+
+
+def orphan_hold(mut db: State, dataset: String) raises -> expiry_db.Hold:
+    """Since when a file of `dataset` may be one a run has still to commit
+    (see the module doc)."""
+    return expiry_db.orphan_hold(db.conn, dataset_path(dataset))
 
 
 def expirable(mut db: State) raises -> List[String]:
@@ -75,10 +107,13 @@ def expire_argv(
     keep: String = "",
     dry_run: Bool = False,
     report: Bool = False,
+    remove_orphans: Bool = False,
+    orphans_older_than: String = "",
 ) raises -> List[String]:
     """The `morca_maintain expire` command line for `dataset`: the policy
     given, or the table's own (`--if-policy`, so a table without one is
-    left alone), and `--retain` with what morca still needs."""
+    left alone), and `--retain` with what morca still needs. With
+    `remove_orphans`, also what removes them, and the hold on it."""
     var a: List[String] = [binary, String("expire"), dataset]
     if older_than:
         a.append(String("--older-than"))
@@ -99,4 +134,14 @@ def expire_argv(
         a.append(String("--dry-run"))
     if report:
         a.append(String("--report"))
+    if remove_orphans:
+        a.append(String("--remove-orphans"))
+        if orphans_older_than:
+            a.append(String("--orphans-older-than"))
+            a.append(orphans_older_than)
+        var hold = orphan_hold(db, dataset)
+        a.append(String("--orphans-before"))
+        a.append(String(hold.before_ms))
+        a.append(String("--orphans-run"))
+        a.append(String(hold.run))
     return a^

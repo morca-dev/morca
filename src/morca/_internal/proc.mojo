@@ -323,6 +323,14 @@ struct Capture(Copyable, Movable):
         _ = external_call["kill", c_int](c_int(self.pid), c_int(9))
         self._remove()
 
+    def so_far(self) -> String:
+        """What it has printed by now, while it's going; the file stays."""
+        try:
+            with open(self.path, "r") as f:
+                return String(f.read().strip())
+        except:
+            return String()
+
     def output(mut self) raises -> String:
         """What it printed, once it has ended; the file is removed."""
         var text: String

@@ -124,6 +124,7 @@ pixi run morca && ./build/morca register ./build/toy && ./build/morca scheduler 
 ./build/morca lineage lake.report   # what a dataset's latest snapshot was made from, and what was made from it
 ./build/morca rebuild raw.events 2024-03   # rerun every pipeline downstream of a dataset, in order
 ./build/morca expire raw.events --older-than 7d   # drop old snapshots (or --all, by each table's policy), keeping what live runs need
+./build/morca expire raw.events --remove-orphans --dry-run   # and what it would remove of the files no metadata names, over three days old (--orphans-older-than); without --dry-run, removes them
 docker build -f deploy/Dockerfile -t morca:dev . && kubectl apply -f deploy/k8s/   # on Kubernetes
 tests/kind.sh                  # that, on a kind cluster: each run on a dista cluster of its own
 pixi run test-ec2              # MORCA_RUNNER=ec2 against a stand-in EC2: a head and workers per run

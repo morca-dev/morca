@@ -274,6 +274,13 @@ def lake_expire(
     return lib.lake_expire(ask, ask_n, out_block, err)
 
 
+@export("lake_orphans")
+def lake_orphans(
+    ask: Int, ask_n: Int, out_block: Int, err: Int
+) abi("C") -> Int32:
+    return lib.lake_orphans(ask, ask_n, out_block, err)
+
+
 @export("lake_data")
 def lake_data(
     args: Int, args_n: Int, out_block: Int, err: Int

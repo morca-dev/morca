@@ -526,6 +526,13 @@ def expire(a: Api, ask: Enc) raises -> List[UInt8]:
     return c.take_bytes(a)
 
 
+def orphans(a: Api, ask: Enc) raises -> List[UInt8]:
+    var c = _Call(2)
+    var rc = a.orphans(ask.addr(), len(ask), c.out(0), c.err())
+    c.check(a, rc != 0)
+    return c.take_bytes(a)
+
+
 def data(a: Api, args: Enc) raises -> List[UInt8]:
     var c = _Call(2)
     var rc = a.data(args.addr(), len(args), c.out(0), c.err())
