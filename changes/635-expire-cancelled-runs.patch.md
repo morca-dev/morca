@@ -1,0 +1,1 @@
+- **A resumed cancelled run no longer commits twice after an expiry**: `morca expire` and the scheduler's sweep now keep the snapshots a cancelled run read or committed for 30 days after its cancel, and those of the steps a rerun copied; after the 30 days such a run can't be resumed, only rerun from a step. (#635)
