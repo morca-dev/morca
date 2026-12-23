@@ -13,7 +13,8 @@ a file writer of a heap `FileWriter`, a batch reader of a heap
 
 **Maintenance.** `morca_maintain`'s two commands run here whole, so it
 compiles no iceberg (#471): `lake_expire` (snapshot expiry,
-`morca._lake.expire_impl`) and `lake_data` (the UI's data view,
+`morca._lake.expire_impl`), `lake_orphans` (the orphan removal that may
+follow it, `morca._lake.orphan_impl`) and `lake_data` (the UI's data view,
 `morca._lake.dataread`).
 
 **Rust steps.** What `morca.rust_step` does with a worker's output, so a
@@ -64,6 +65,8 @@ from morca._lake.expire import ExpireAsk
 from morca._lake.expire_impl import expire_dataset
 from morca._lake.host import Host
 from morca._lake.names import dataset_of
+from morca._lake.orphan import OrphanAsk
+from morca._lake.orphan_impl import remove_orphans
 import morca._lake.impl as tables
 from morca._lake.dataread import data_text
 
@@ -888,6 +891,22 @@ def lake_expire(
     its `Expiry` to `out_block`, both encoded; 1 on error."""
     try:
         var got = expire_dataset(ExpireAsk.decode(ask, ask_n))
+        var e = got.encode()
+        give(out_block, Span(e.buf))
+        return 0
+    except e:
+        _fail(err, e)
+        return 1
+
+
+def lake_orphans(
+    ask: Int, ask_n: Int, out_block: Int, err: Int
+) abi("C") -> Int32:
+    """One dataset's orphan removal: `morca._lake.orphan.OrphanAsk` in, its
+    `OrphanReport` to `out_block`, both encoded; 1 on error, with nothing
+    removed."""
+    try:
+        var got = remove_orphans(OrphanAsk.decode(ask, ask_n))
         var e = got.encode()
         give(out_block, Span(e.buf))
         return 0

@@ -66,7 +66,7 @@ comptime WriterFinishFn = def(Int, Int, Int) thin abi("C") -> Int32
 comptime Call4Fn = def(Int, Int, Int, Int) thin abi("C") -> Int32
 """A call of four integers and a status: `lake_reader_next`,
 `lake_schema_fields`, `lake_table_exists`, `lake_delete_file`,
-`lake_expire`, `lake_data`, `lake_sink_take`."""
+`lake_expire`, `lake_orphans`, `lake_data`, `lake_sink_take`."""
 comptime FilesInfoFn = def(Int, Int, Int, Int) thin abi("C") -> Int32
 comptime ConcatFn = def(Int, Int, Int, Int, Int, Int) thin abi("C") -> Int32
 comptime DecodeFn = def(Int, Int, Int, Int, Int) thin abi("C") -> Int32
@@ -140,6 +140,7 @@ struct Api(Copyable, Movable):
     var writer_options: WriterOptionsFn
     var writer_close: StatusFn
     var expire: Call4Fn
+    var orphans: Call4Fn
     var data: Call4Fn
     var sink_new: SinkNewFn
     var sink_schema: MetaFn
@@ -188,6 +189,7 @@ struct Api(Copyable, Movable):
             writer_options=_sym[WriterOptionsFn](lib, "lake_writer_options"),
             writer_close=_sym[StatusFn](lib, "lake_writer_close"),
             expire=_sym[Call4Fn](lib, "lake_expire"),
+            orphans=_sym[Call4Fn](lib, "lake_orphans"),
             data=_sym[Call4Fn](lib, "lake_data"),
             sink_new=_sym[SinkNewFn](lib, "lake_sink_new"),
             sink_schema=_sym[MetaFn](lib, "lake_sink_schema"),
@@ -237,6 +239,7 @@ struct Api(Copyable, Movable):
         writer_options: WriterOptionsFn,
         writer_close: StatusFn,
         expire: Call4Fn,
+        orphans: Call4Fn,
         data: Call4Fn,
         sink_new: SinkNewFn,
         sink_schema: MetaFn,
@@ -282,6 +285,7 @@ struct Api(Copyable, Movable):
         self.writer_options = writer_options
         self.writer_close = writer_close
         self.expire = expire
+        self.orphans = orphans
         self.data = data
         self.sink_new = sink_new
         self.sink_schema = sink_schema
@@ -390,6 +394,7 @@ def api() raises -> Api:
             writer_options=lib.lake_writer_options,
             writer_close=lib.lake_writer_close,
             expire=lib.lake_expire,
+            orphans=lib.lake_orphans,
             data=lib.lake_data,
             sink_new=rust_sink.lake_sink_new,
             sink_schema=rust_sink.lake_sink_schema,

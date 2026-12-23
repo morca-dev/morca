@@ -124,6 +124,7 @@ from morca._internal.workers import (
     worker_rows,
     worker_token_days,
 )
+from morca._lake.orphan import ORPHANS_LEFT
 
 comptime USAGE = """usage:
   morca version                     (the morca-mojo it was built from)
@@ -226,6 +227,9 @@ comptime USAGE = """usage:
   morca rebuild <dataset> KEY[..KEY][,...]
   morca expire <dataset>|--all [--older-than 30d|12h|90m] [--keep N]
               [--dry-run] [--report]   (snapshot expiry, via morca_maintain)
+              [--remove-orphans [--orphans-older-than 3d]]
+                                    (then removes files no metadata names,
+                                    at least a day old; try --dry-run first)
   morca user add|remove <name>       (add reads the password from stdin)
   morca user list
   morca user tokens <name>           (its API tokens, from morca login)
@@ -869,11 +873,14 @@ def _worker_token(url: String, args: List[String]) raises -> Int:
 
 def _expire(url: String, args: List[String]) raises -> Int:
     """`morca expire`: each dataset's `morca_maintain expire`, with the
-    snapshots morca still needs retained (`morca._internal.expiry`)."""
+    snapshots morca still needs retained (`morca._internal.expiry`), and,
+    with `--remove-orphans`, the files a run may still commit."""
     var older = String()
     var keep = String()
     var dry_run = False
     var report = False
+    var orphans = False
+    var orphan_age = String()
     var i = 3
     while i < len(args):
         if args[i] == "--older-than" and i + 1 < len(args):
@@ -888,8 +895,16 @@ def _expire(url: String, args: List[String]) raises -> Int:
         elif args[i] == "--report":
             report = True
             i += 1
+        elif args[i] == "--remove-orphans":
+            orphans = True
+            i += 1
+        elif args[i] == "--orphans-older-than" and i + 1 < len(args):
+            orphan_age = args[i + 1]
+            i += 2
         else:
             _usage(String("unknown argument: ", args[i]))
+    if orphan_age and not orphans:
+        raise Error("morca: --orphans-older-than goes with --remove-orphans")
     var binary = maintain_binary()
     if not binary:
         raise Error(
@@ -906,10 +921,24 @@ def _expire(url: String, args: List[String]) raises -> Int:
         datasets.append(args[2])
     var code = 0
     for ds in datasets:
-        var a = expire_argv(db, binary, ds, older, keep, dry_run, report)
+        var a = expire_argv(
+            db,
+            binary,
+            ds,
+            older,
+            keep,
+            dry_run,
+            report,
+            orphans,
+            orphan_age,
+        )
         var got = capture(a, 0)
         var out = String(got[1].strip())
-        if got[0] != 0:
+        if got[0] == ORPHANS_LEFT:
+            # Expired; its orphans' line says why they weren't removed.
+            print(out)
+            code = 1
+        elif got[0] != 0:
             print("morca: expiring", ds, "failed:", out, file=stderr)
             code = 1
         elif out:

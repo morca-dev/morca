@@ -1,0 +1,1 @@
+- **Orphan removal after expiry**: `morca expire --remove-orphans` (or `MORCA_EXPIRE_ORPHAN_HOURS` for the scheduler, both off by default) also removes old files no table metadata names, keeping those a run may still commit; rebuild a project's own `morca_maintain` before turning it on.

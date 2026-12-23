@@ -50,6 +50,12 @@ def _split(dataset: String) raises -> Tuple[String, String]:
     )
 
 
+def dataset_path(dataset: String) raises -> String:
+    """Where a dataset's table is under the warehouse: `namespace/table`."""
+    var name = _split(dataset)
+    return String(name[0], "/", name[1])
+
+
 comptime DAY_MS: Int64 = 86_400_000
 comptime DEFAULT_HISTORY_DAYS = 30
 """How long a morca table keeps its snapshots by default."""
