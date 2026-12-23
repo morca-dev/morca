@@ -5,26 +5,72 @@ written files to one that it can still commit."""
 from postgres import Connection, Params
 
 
+comptime CANCELLED_DAYS = 30
+"""How long after its cancel a run keeps the snapshots it read or committed,
+and can be resumed though it has some. Not a setting: the expiry and the
+resume may be asked of different processes, and must agree."""
+
+
+def _let_go_sql(t: String) -> String:
+    """True for a run of table reference `t` cancelled so long ago that
+    `retained` no longer keeps its snapshots."""
+    return String(
+        "(",
+        t,
+        ".status = 'cancelled' AND coalesce(",
+        t,
+        ".ended, ",
+        t,
+        ".created) < now() - interval '",
+        CANCELLED_DAYS,
+        " days')",
+    )
+
+
+def lost_snapshots_sql(t: String = "orca.runs") -> String:
+    """True for a run of table reference `t` that `retained` has let go and
+    that read or committed a snapshot, which may be gone: resumed, a step
+    whose commit was expired would commit it again. The attempts are those
+    `retained` looks at."""
+    return String(
+        "(",
+        _let_go_sql(t),
+        " AND EXISTS (SELECT 1 FROM orca.steps ls JOIN orca.attempts la ON",
+        " la.step = coalesce(ls.copied_from, ls.id) JOIN (SELECT attempt,",
+        " snapshot_id, dataset FROM orca.reads UNION ALL SELECT attempt,",
+        " snapshot_id, dataset FROM orca.commits) lx ON lx.attempt = la.id",
+        " WHERE ls.run = ",
+        t,
+        ".id AND lx.snapshot_id >= 0 AND lx.dataset <> ''))",
+    )
+
+
 def retained(mut conn: Connection, dataset: String) raises -> List[Int64]:
-    """The snapshots of `dataset` a live run read or committed, and those
-    the last run that committed to it did, oldest first."""
+    """The snapshots of `dataset` read or committed by a run that can still
+    go on (one that hasn't succeeded, nor been cancelled `CANCELLED_DAYS`
+    ago) or by the steps it copied, and those the last run that committed to
+    it did, oldest first."""
     var out = List[Int64]()
     for r in conn.query(
-        (
-            "WITH live AS (SELECT a.id AS attempt FROM orca.attempts a JOIN"
-            " orca.steps s ON s.id = a.step JOIN orca.runs r ON r.id = s.run"
-            " WHERE r.status NOT IN ('succeeded', 'cancelled')), last_run AS"
-            " (SELECT s.run FROM orca.commits c JOIN orca.attempts a ON a.id ="
-            " c.attempt JOIN orca.steps s ON s.id = a.step WHERE c.dataset ="
-            " $1 ORDER BY c.attempt DESC LIMIT 1) SELECT DISTINCT snapshot_id"
-            " FROM (SELECT rd.snapshot_id FROM orca.reads rd JOIN live ON"
-            " live.attempt = rd.attempt WHERE rd.dataset = $1 UNION SELECT"
-            " c.snapshot_id FROM orca.commits c JOIN live ON live.attempt ="
-            " c.attempt WHERE c.dataset = $1 UNION SELECT c.snapshot_id FROM"
-            " orca.commits c JOIN orca.attempts a ON a.id = c.attempt JOIN"
-            " orca.steps s ON s.id = a.step WHERE c.dataset = $1 AND s.run IN"
-            " (SELECT run FROM last_run)) x WHERE snapshot_id >= 0 ORDER BY"
-            " snapshot_id"
+        String(
+            "WITH live AS (SELECT a.id AS attempt FROM orca.runs r JOIN",
+            " orca.steps s ON s.run = r.id JOIN orca.attempts a ON a.step =",
+            " coalesce(s.copied_from, s.id) WHERE r.status <> 'succeeded'",
+            " AND NOT ",
+            _let_go_sql("r"),
+            (
+                "), last_run AS (SELECT s.run FROM orca.commits c JOIN"
+                " orca.attempts a ON a.id = c.attempt JOIN orca.steps s ON s.id"
+                " = a.step WHERE c.dataset = $1 ORDER BY c.attempt DESC LIMIT"
+                " 1) SELECT DISTINCT snapshot_id FROM (SELECT rd.snapshot_id"
+                " FROM orca.reads rd JOIN live ON live.attempt = rd.attempt"
+                " WHERE rd.dataset = $1 UNION SELECT c.snapshot_id FROM"
+                " orca.commits c JOIN live ON live.attempt = c.attempt WHERE"
+                " c.dataset = $1 UNION SELECT c.snapshot_id FROM orca.commits c"
+                " JOIN orca.attempts a ON a.id = c.attempt JOIN orca.steps s ON"
+                " s.id = a.step WHERE c.dataset = $1 AND s.run IN (SELECT run"
+                " FROM last_run)) x WHERE snapshot_id >= 0 ORDER BY snapshot_id"
+            ),
         ),
         Params().text(dataset),
     ):
@@ -46,7 +92,11 @@ def orphan_hold(mut conn: Connection, path: String) raises -> Hold:
     """The start of the oldest run that may still commit a file it has
     written under `path` (`namespace/table`), or now, less an hour in case
     the clocks differ (`morca._internal.expiry.orphan_hold` says which runs
-    those are). A copied step's files are as old as the run it's from."""
+    those are). A copied step's files are as old as the run it's from.
+
+    A cancelled run holds its files however long ago that was, where
+    `retained` lets its snapshots go: a rerun may copy its outputs at any
+    time, and nothing refuses that."""
     var row = conn.query(
         (
             "SELECT (extract(epoch FROM coalesce(h.since, now()) - interval '1"

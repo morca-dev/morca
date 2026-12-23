@@ -8,12 +8,17 @@ what must survive whatever the table's policy says, from Postgres:
 - **the snapshots a run that can still go on has read.** A step's reads are
   pinned: a retry or `resume` scans the snapshot the first attempt read,
   so a queued, running, deferred or failed run keeps every snapshot its
-  attempts read. (A failed run can be resumed; a succeeded or cancelled one
-  can't, and is let go.)
+  attempts read, and a cancelled one, which can be resumed too, for
+  `CANCELLED_DAYS` (30) after its cancel. Then they are let go, or a run
+  nobody resumes would keep them for good, and resuming it is refused
+  (`morca._internal.db.expiry.lost_snapshots_sql`). A succeeded run is done.
 - **the snapshots such a run committed.** A retry finds the commits its
   step made before it was killed by looking through the table's snapshots
   (`morca.tables.find_commit`); one that was expired would be committed a
   second time.
+- **both, of the steps such a run copied** (`morca rerun`): the attempts are
+  those of the run they're from, which may have succeeded, but the outputs
+  copied can name their snapshots.
 - **every snapshot of the last run that committed to the dataset**, so an
   expiry never leaves fewer than one run's worth of history.
 
@@ -40,7 +45,8 @@ written, and everything modified after that is kept:
   any time, and a rerun copies the outputs of the run it's from. So one that
   hasn't succeeded holds the files since the run that made such an output,
   which is known by the table's path being in it, as an entry has its
-  file's whole path.
+  file's whole path. A cancelled run's files have no thirty days, as its
+  snapshots do: a rerun of it is never refused.
 
 What isn't seen: a run recorded elsewhere (in memory, in SQLite, in another
 database over the same warehouse) or another writer, which only the age
