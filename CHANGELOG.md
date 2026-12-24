@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.53.1 - 2026-12-24
+
+### Changed
+
+- Pins zstd-mojo 0.4.5, objectstore-mojo 0.7.2, flare_mlake 0.16.3, iceberg-mojo 0.17.1, dista-mojo 0.9.6, k8s-mojo 0.2.7.
+
 ## 0.53.0 - 2026-12-24
 
 - **Orphan removal after expiry**: `morca expire --remove-orphans` (or `MORCA_EXPIRE_ORPHAN_HOURS` for the scheduler, both off by default) also removes old files no table metadata names, keeping those a run may still commit; rebuild a project's own `morca_maintain` before turning it on. (#633)
