@@ -19,7 +19,7 @@ from std.os import getenv
 from json import Value, loads
 
 comptime MORCA_VERSION = "0.53.0"
-"""morca-mojo's version: pixi.toml's `[package] version`."""
+"""`morca-mojo`'s version: pixi.toml's `[package] version`."""
 
 comptime PROTOCOL_VERSION = 1
 """The pipeline-binary protocol's version (docs/pipeline-protocol.md):

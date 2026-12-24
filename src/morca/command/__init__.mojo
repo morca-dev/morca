@@ -1,5 +1,7 @@
 """The `morca` command: the scheduler, the UI and registration, in a binary
-that links no pipeline. A project builds its own from two lines:
+that links no pipeline.
+
+A project builds its own from two lines:
 
 ```mojo
 from morca.command import morca_command

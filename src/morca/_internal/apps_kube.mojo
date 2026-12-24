@@ -23,7 +23,7 @@ from morca._internal.apps_config import AppConfig
 from morca._internal.json import quote
 
 comptime KUBE_TAKEN = ["minio", "morca-scheduler", "morca-ui"]
-"""deploy/k8s's own Services and Deployments, which an app can't be named."""
+"""`deploy/k8s`'s own Services and Deployments, which an app can't be named."""
 
 
 def kube_name(app: String) -> String:

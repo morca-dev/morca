@@ -101,7 +101,7 @@ def _sym[
 
 
 struct Api(Copyable, Movable):
-    """liblake's functions, as pointers."""
+    """`liblake`'s functions, as pointers."""
 
     var free_text: FreeFn
     var load: LoadFn
@@ -352,7 +352,7 @@ def _keep(p: Optional[_Ptr]):
 
 
 def api() raises -> Api:
-    """liblake's functions: loaded on first use (see the module doc)."""
+    """`liblake`'s functions: loaded on first use (see the module doc)."""
     comptime if SOURCE:
         from morca._lake import lib, rust_sink
 

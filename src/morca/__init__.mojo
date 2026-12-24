@@ -1,4 +1,4 @@
-"""morca: orchestration for Mojo data pipelines.
+"""Orchestration for Mojo data pipelines.
 
 Declare steps and the pipeline they make, and give the binary morca's
 command line:

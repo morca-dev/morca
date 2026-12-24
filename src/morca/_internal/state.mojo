@@ -376,7 +376,7 @@ struct PgBeat(Beater):
 
 
 struct PgStore(Movable, RunStore):
-    """morca's runs in Postgres, `State` behind the `RunStore` trait.
+    """Morca's runs in Postgres, `State` behind the `RunStore` trait.
 
     The calls for the owned run (attempts, skips, reads and commits, its
     end) are retried for `MORCA_DB_RETRY_SECONDS` on a new connection

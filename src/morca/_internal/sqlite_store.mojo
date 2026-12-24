@@ -1,4 +1,4 @@
-"""morca's runs in a SQLite file: `SqliteStore`, for single-node morca.
+"""Morca's runs in a SQLite file: `SqliteStore`, for single-node morca.
 
 A pipeline binary takes `MORCA_DATABASE_URL=sqlite:<path>` (or
 `sqlite://<path>`, so `sqlite:///var/orca/runs.db` is an absolute path):
@@ -197,7 +197,7 @@ struct SqliteBeat(Beater):
 
 
 struct SqliteStore(Movable, RunStore):
-    """morca's runs in a SQLite file, as their owner."""
+    """Morca's runs in a SQLite file, as their owner."""
 
     var path: String
     var db: Database
