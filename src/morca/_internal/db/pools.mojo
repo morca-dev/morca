@@ -402,7 +402,7 @@ struct PoolRow(Copyable, Movable):
     var max_machines: Int
     var idle_seconds: Int
     var configured: Bool
-    """morca.toml has it: not one it left with machines still live."""
+    """`morca.toml` has it: not one it left with machines still live."""
     var trying: Int
     var trying_for: Float64
     """Seconds since it started trying `trying`; -1 if it isn't."""

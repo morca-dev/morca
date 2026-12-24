@@ -257,7 +257,7 @@ struct PidUsage(ImplicitlyCopyable, Movable):
     """-1 if the line was malformed."""
     var rss_pages: Int
     var cpu_ticks: Int
-    """utime + stime + cutime + cstime: its own CPU and that of the
+    """`utime + stime + cutime + cstime`: its own CPU and that of the
     children it waited for, in clock ticks."""
 
 
@@ -570,13 +570,13 @@ struct Sampler(Movable):
     var disks: List[String]
     """Linux's whole disks, from /sys/block."""
     var task: UInt32
-    """macOS: this task's port, to free what host_processor_info returns."""
+    """On macOS, this task's port, to free what host_processor_info returns."""
     var cpu: List[List[Int]]
     var io: Tuple[Int, Int]
     var net: Dict[String, Tuple[Int, Int]]
     var net_total: Tuple[Int, Int]
     var at: Int
-    """perf_counter_ns of the readings."""
+    """`perf_counter_ns` of the readings."""
     var cgroup: String
     """`--cgroup`: where the containers' cgroups are; empty for none."""
     var names: String

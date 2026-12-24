@@ -44,7 +44,7 @@ struct AlertRow(Copyable, Movable):
     var resolved_by_event: String
 
     def state(self) -> String:
-        """open, resolved, repeated (raised again before it resolved), or
+        """Open, resolved, repeated (raised again before it resolved), or
         empty for an alert that doesn't resolve and for a 'resolved'."""
         if not self.resolvable:
             return String()

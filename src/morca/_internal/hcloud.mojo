@@ -56,7 +56,7 @@ struct ServerSpec(Copyable, Movable):
     var image: String
     """The OS image, e.g. `ubuntu-24.04`."""
     var user_data: String
-    """cloud-init."""
+    """The `cloud-init` text."""
     var labels: List[Tuple[String, String]]
     var ssh_keys: List[String]
     """Names of the project's SSH keys to put on it; may be empty."""

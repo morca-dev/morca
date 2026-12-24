@@ -691,7 +691,7 @@ struct DataFiles(Codec, Copyable, Movable, Sized):
     lib-tin, and `decode` reads them."""
 
     var bytes: List[UInt8]
-    """iceberg's encoding of the entries; empty for none."""
+    """Iceberg's encoding of the entries; empty for none."""
 
     def __init__(out self):
         self.bytes = List[UInt8]()
