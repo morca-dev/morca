@@ -5,9 +5,12 @@
 # (the settings file --from names) runs and checked: no rebuild, so what was
 # tested is what ships (#250). It asks the dev stack's server for its last
 # check (morca-stack checked) and refuses unless that check passed on the
-# tags it runs now, then runs deploy.sh with those tags ("T", or "T
-# console=U" when an app runs another) and the other flags given
-# (--force, --all, --no-backup, --timeout S, --yes, --skip-tools-check).
+# tags it runs now, then runs deploy.sh with those tags and the other flags
+# given (--force, --all, --no-backup, --timeout S, --yes,
+# --skip-tools-check). The tags name every app of dev's that this stack has
+# too: "T console=U" when an app runs another, "T console=-" when it runs
+# the morca tag ("-": the app follows it). Without the "-", an app this
+# stack had on a tag of its own would stay on it.
 # deploy.sh checks that these scripts are new enough for dev's image before
 # it touches this stack's server (check_tools in lib.sh, #461).
 #
@@ -69,6 +72,14 @@ else
         echo "$c"
     ) || exit 1
 fi
+
+# The names in a stack's APPS ("console:8080 docs" -> "console docs").
+app_names() ( # SETTINGS
+    HETZNER_ENV=$1
+    load_env 2> /dev/null
+    for a in $APPS; do echo "${a%%:*}"; done
+)
+
 set -- $checked
 when=$2
 kind=$3
@@ -86,7 +97,17 @@ else
         "morca "* | "orca "*)
             dargs=$(echo "$tags" | sed 's/^m\{0,1\}orca //; s/, \([^ ,]*\) \([^ ,]*\)/ \1=\2/g')
             ;;
-        *) dargs=$tags ;;
+        # One tag: every app of dev's runs it, so this stack's must too.
+        *)
+            dargs=$tags
+            dev_apps=$(app_names "$from") || die "couldn't read APPS in $from"
+            own_apps=$(app_names "$target") || die "couldn't read APPS in $target"
+            for a in $own_apps; do
+                for d in $dev_apps; do
+                    [ "$a" != "$d" ] || dargs="$dargs $a=-"
+                done
+            done
+            ;;
     esac
 fi
 [ "$DRY_RUN" = 0 ] || pass="$pass --dry-run"

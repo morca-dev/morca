@@ -6,7 +6,9 @@
 # whose image or settings changed (the scheduler, ui, sampler, apps and
 # tunnel; the others keep running), as `morca aws app` and `morca aws up` did
 # on AWS. The morca tag also becomes the default for the apps; an
-# <app>=<tag> argument gives one app another. Postgres is not restarted.
+# <app>=<tag> argument gives one app another, which it keeps in later
+# deploys, until <app>=- has it follow the morca tag again. Postgres is not
+# restarted.
 # --all starts every container again, changed or not.
 #
 # Before anything changes on the server it checks hetzner.env: DRAIN_SECONDS
@@ -139,7 +141,8 @@ while [ $# -gt 0 ]; do
         -*) die "unknown flag $1" ;;
         *=*)
             args="$args --app $1"
-            apps="$apps, ${1%%=*} ${1#*=}"
+            # "-" is the morca tag, so the app isn't named beside it.
+            [ "${1#*=}" = - ] || apps="$apps, ${1%%=*} ${1#*=}"
             ;;
         *)
             [ -z "$tag" ] || die "one morca tag, then app=tag arguments"

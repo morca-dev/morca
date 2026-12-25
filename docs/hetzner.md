@@ -327,7 +327,8 @@ once memory is nearly full, which pressure should keep from happening.
 
 ```sh
 ./deploy.sh a1b2c3d                    # pulls ghcr.io/morca-dev/census:a1b2c3d, starts again what changed
-./deploy.sh a1b2c3d console=latest     # one app on another tag
+./deploy.sh a1b2c3d console=latest     # one app on another tag, kept in later deploys
+./deploy.sh a1b2c3d console=-          # that app on the morca tag again, now and in later deploys
 ./deploy.sh --all a1b2c3d              # every container again, changed or not
 ./deploy.sh --rollback                 # back to the tags deployed before (see Rolling back)
 ```
@@ -1598,7 +1599,8 @@ export HETZNER_ENV=~/.config/morca-hetzner/hetzner.env   # production's
 and refuses unless it passed on the tags dev runs now, so the tags that
 ship are the ones that were tested, never rebuilt. It then runs
 `deploy.sh` with them (`<tag>`, plus `console=<tag>` for an app on its own
-tag) and any of deploy.sh's flags given (`--no-backup`, `--timeout S`,
+tag, or `console=-` when dev's console runs `<tag>` too: production's then
+goes to it, and follows the morca tag from then on) and any of deploy.sh's flags given (`--no-backup`, `--timeout S`,
 `--yes`, ...). It warns when dev's check ran no canary.
 
 **Cost**: a CAX11, its IPv4 address, a 10 GB Volume and its bucket's

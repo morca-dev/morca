@@ -97,7 +97,8 @@
 #   deploy.sh ends with it (hetzner.env's CANARY as --canary) and fails
 #   when it fails;
 # - promote.sh deploys the tags the dev stack checked, with the flags
-#   given, and refuses when its last check failed, was of other tags, or
+#   given (when dev runs one tag, the apps go to it too, whatever tag they
+#   had), and refuses when its last check failed, was of other tags, or
 #   when --from is the target's own settings.
 set -eu
 cd "$(dirname "$0")/.."
@@ -1396,6 +1397,36 @@ has "deploy.sh .*done: morca uuu1111, console mmm3333"
 deploy uuu1111 console=vvv2222 || fail "a deploy of the console's own tag"
 promote --from "$FAKE/dev.env" || fail "promote with an app's own tag"
 has "deploy.sh uuu1111 console=vvv2222"
+# Dev all on one tag: an app the target has on a tag of its own goes along,
+# and follows the morca tag from then on. The fake server is both stacks', so
+# ssh answers dev's two questions here, and the rest reaches the server, whose
+# console is still on vvv2222.
+mkdir "$FAKE/onetag"
+cat > "$FAKE/onetag/ssh" << EOF
+#!/bin/sh
+case "\$*" in
+    *"morca-stack tags") [ -f "$FAKE/onetag/asked" ] || { echo www3333; exit 0; } ;;
+    *"morca-stack checked") : > "$FAKE/onetag/asked"; echo "ok 2026-12-24T00:00:00Z canary www3333"; exit 0 ;;
+esac
+exec "$(command -v ssh)" "\$@"
+EOF
+chmod +x "$FAKE/onetag/ssh"
+promote_one() { (PATH="$FAKE/onetag:$PATH" && export PATH && promote "$@"); }
+promote_one --from "$FAKE/dev.env" || fail "promote of one tag"
+has "promote.sh: dev checked www3333 at"
+has "promote.sh: deploy.sh www3333 console=- (settings $FAKE/hetzner.env)"
+has "deploy.sh .*done: www3333 "
+[ "$(stack tags)" = www3333 ] || fail "after a promote of one tag the stack runs $(stack tags)"
+deploy uuu1111 || fail "a deploy after a promote of one tag"
+[ "$(stack tags)" = uuu1111 ] || fail "the console doesn't follow the morca tag: $(stack tags)"
+# An app only dev has isn't the target's to deploy.
+rm "$FAKE/onetag/asked"
+sed 's/^APPS=.*/APPS="console:8080 docs:8081"/' "$FAKE/dev.env" > "$FAKE/dev2.env"
+grep -q '^APPS=' "$FAKE/dev2.env" || echo 'APPS="console:8080 docs:8081"' >> "$FAKE/dev2.env"
+promote_one --from "$FAKE/dev2.env" || fail "promote of one tag, an app only on dev"
+has "promote.sh: deploy.sh www3333 console=- (settings"
+rm -r "$FAKE/onetag"
+deploy uuu1111 console=vvv2222 || fail "back to the console's own tag"
 # Refused: a failed check, a check of other tags, the target's own settings.
 echo /opt/morca/pipelines/toy > "$FAKE/no-binary"
 stack check > /dev/null 2>&1 || true
