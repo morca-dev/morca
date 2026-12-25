@@ -1,1 +1,0 @@
-- **`promote.sh` moves the apps too:** when the dev stack runs one tag for everything, an app production had on a tag of its own now goes to that tag and follows the morca tag from then on; deploy tools 0.39.1. (#638)
