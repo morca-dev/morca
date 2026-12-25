@@ -70,6 +70,8 @@ done
 case "$all" in "exec scheduler orca "*) all="exec scheduler morca ${all#exec scheduler orca }" ;; esac
 case "$all" in
     *"pg_isready"*) exit 0 ;;
+    # The role's password, set over stdin when Postgres's container is new.
+    "exec -i postgres psql "*" -f -") cat >> "$FAKE/pg.sql" ;;
     *"percentile_disc(0.95)"*) cat "$FAKE/peaks" 2> /dev/null || true ;;
     "run --rm --entrypoint test "*" -x /opt/morca/bin/morca")
         ref=${all#run --rm --entrypoint test }

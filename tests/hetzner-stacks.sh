@@ -15,7 +15,8 @@
 #   stack's overlay (#332), and settings.env names it;
 # - an MORCA_CONFIG in the settings (EXTRA_ENV_FILE's lines end up in
 #   settings.env) is in the scheduler's env file, which `morca register`
-#   runs with.
+#   runs with;
+# - a new server on an old Volume gives the database its own password.
 set -eu
 cd "$(dirname "$0")/.."
 FAKE=$(mktemp -d "${TMPDIR:-/tmp}/morca-hetzner.XXXXXX")
@@ -118,6 +119,13 @@ printf 'AWS_ACCESS_KEY_ID=x\nAWS_SECRET_ACCESS_KEY=y\n' > "$MORCA_CONF/s3.env"
 stack() { sh deploy/hetzner/server/morca-stack "$@"; }
 stack configure MORCA_IMAGE=img MORCA_TAG=aaa1111 BUCKET=morca-dev-bkt DRAIN_SECONDS=86400 > /dev/null
 stack apply > "$FAKE/out" 2>&1 || fail "morca-stack apply"
+# The database's role gets this server's password when Postgres's container is
+# new (its Volume may have an older server's), in no command line, and once.
+pw=$(cat "$MORCA_CONF/db-password")
+grep -qxF "ALTER ROLE orca PASSWORD '$pw';" "$FAKE/pg.sql" || fail "the role didn't get the server's password"
+grep -qF "$pw" "$FAKE/docker.all" && fail "the database's password is in a docker command line"
+stack apply > "$FAKE/out" 2>&1 || fail "morca-stack apply, again"
+[ "$(grep -c 'ALTER ROLE' "$FAKE/pg.sql")" = 1 ] || fail "a later apply set the password again"
 grep -qx 'MORCA_CONFIG=/opt/morca/morca.dev.toml' "$MORCA_CONF/morca.env" || fail "no MORCA_CONFIG in morca.env"
 grep -q "run -d --name scheduler .*--env-file $MORCA_CONF/morca.env" "$FAKE/docker.log" || fail "the scheduler doesn't get morca.env"
 
