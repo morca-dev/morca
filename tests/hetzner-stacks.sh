@@ -8,6 +8,7 @@
 # - the settings file's HCLOUD_CONTEXT reaches hcloud;
 # - same_ssh_key finds the other stack's key with the same public key
 #   (Hetzner takes a public key once per project), and nothing for another;
+# - a new server gets the stack's key and this machine's (stack_ssh_keys);
 # - up.sh writes the settings with lib.sh's sync_settings (deploy.sh's too),
 #   then MORCA_TAG only if the server has none;
 # - the settings file's CONFIG_OVERLAY_FILE, relative to it, is sent as the
@@ -89,6 +90,22 @@ lib() { sh -c '. deploy/hetzner/lib.sh; same_ssh_key "$1"' sh "$1"; }
 [ "$(lib "$FAKE/k.pub")" = morca ] || fail "same_ssh_key: '$(lib "$FAKE/k.pub")', not morca"
 [ -z "$(lib "$FAKE/other.pub")" ] || fail "same_ssh_key found a key for another public key"
 [ -z "$(lib "$FAKE/missing.pub")" ] || fail "same_ssh_key found a key for no file"
+
+# stack_ssh_keys: the stack's key, and this machine's when that's another one.
+# (The fake hcloud has any key it's asked to describe.)
+keys() {
+    : > "$FAKE/hcloud.log"
+    NAME=$1 SSH_PUBLIC_KEY_FILE=$2 DRY_RUN=0 sh -c '. deploy/hetzner/lib.sh; NAME=$1 DRY_RUN=0; stack_ssh_keys >&2; echo "$SSH_KEYS"' sh "$1" 2> "$FAKE/out"
+}
+got=$(keys morca "$FAKE/k.pub")
+[ "$got" = morca ] || fail "stack_ssh_keys, the stack's own key: '$got', not morca"
+got=$(keys morca-dev "$FAKE/k.pub")
+[ "$got" = "morca-dev morca" ] || fail "stack_ssh_keys, a machine with another registered key: '$got'"
+grep -q 'ssh-key create' "$FAKE/hcloud.log" && fail "stack_ssh_keys created a key that was registered"
+got=$(keys morca "$FAKE/other.pub")
+host=$(hostname | sed 's/\..*//')
+[ "$got" = "morca morca-$host" ] || fail "stack_ssh_keys, a machine with no registered key: '$got'"
+grep -q "ssh-key create --name morca-$host --public-key-from-file $FAKE/other.pub" "$FAKE/hcloud.log" || fail "this machine's key wasn't registered"
 
 # MORCA_CONFIG from the settings is in the scheduler's env file.
 export MORCA_STACK_TEST=1 MORCA_CONF="$FAKE/conf" MORCA_DATA="$FAKE/data" MORCA_STATE="$FAKE/state"
