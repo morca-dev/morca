@@ -1,0 +1,1 @@
+- **`up.sh` works from a machine that doesn't have the stack's ssh key**: a new Hetzner server now lets in that machine's key as well as the stack's (deploy tools 0.39.2). (#641)
