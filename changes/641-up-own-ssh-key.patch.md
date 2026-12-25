@@ -1,0 +1,1 @@
+- **`down.sh` then `up.sh` brings a stack back, from any machine that may run them**: a new server lets in that machine's ssh key as well as the stack's, and gives the database on the kept Volume its own password (deploy tools 0.39.2). (#641)

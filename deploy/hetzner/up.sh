@@ -5,7 +5,7 @@
 # hetzner.env says; running it again is how drift is fixed. Per step, what
 # exists is left alone:
 #
-#   ssh key, firewall (ssh from ADMIN_IP only), Volume (delete-protected),
+#   ssh keys, firewall (ssh from ADMIN_IP only), Volume (delete-protected),
 #   server (cloud-init: Docker and the Volume mount), then over ssh:
 #   morca-stack, the settings and secrets (lib.sh's sync_settings, which
 #   deploy.sh runs too), the backup timer, and `morca-stack
@@ -70,16 +70,10 @@ fi
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/morca-hetzner.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 
-# --- ssh key (another stack's, if it has the same public key) ---------------
-ssh_key=$NAME
-if exists ssh-key "$NAME"; then
-    echo "ssh key $NAME exists"
-elif [ "$DRY_RUN" = 0 ] && other=$(same_ssh_key "$SSH_PUBLIC_KEY_FILE") && [ -n "$other" ]; then
-    echo "ssh key $other has the same public key; using it (Hetzner takes a public key once per project)"
-    ssh_key=$other
-else
-    hc ssh-key create --name "$NAME" --public-key-from-file "$SSH_PUBLIC_KEY_FILE"
-fi
+# --- ssh keys: the stack's, and this machine's if it's another one ---------
+stack_ssh_keys
+key_args=
+for k in $SSH_KEYS; do key_args="$key_args --ssh-key $k"; done
 
 # --- firewall: ssh from ADMIN_IP, nothing else -----------------------------
 # (Outbound is open; the tunnel and Object Storage are outbound connections.)
@@ -111,8 +105,9 @@ if exists server "$SERVER"; then
     echo "server $SERVER exists"
 else
     sed -e "s|@@HOSTNAME@@|$NAME|" -e "s|@@VOLUME_ID@@|$volume_id|" "$HERE/cloud-init.yaml" > "$tmp/cloud-init.yaml"
+    # shellcheck disable=SC2086
     hc server create --name "$SERVER" --type "$SERVER_TYPE_SMALL" --image "$SERVER_IMAGE" \
-        --location "$LOCATION" --ssh-key "$ssh_key" --firewall "$NAME" --volume "$NAME-data" \
+        --location "$LOCATION" $key_args --firewall "$NAME" --volume "$NAME-data" \
         --user-data-from-file "$tmp/cloud-init.yaml" --label orca=true
 fi
 if [ "$DRY_RUN" = 0 ]; then

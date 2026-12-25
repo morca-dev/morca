@@ -175,6 +175,32 @@ same_ssh_key() {
     hcloud ssh-key list -o json | jq -r --arg fp "$fp" '[.[] | select(.fingerprint == $fp) | .name][0] // empty'
 }
 
+# stack_ssh_keys: sets SSH_KEYS, the names of the project's ssh keys a new
+# server gets: the stack's own ($NAME; or another stack's with this machine's
+# public key), and this machine's when the stack's is another machine's, so
+# the server up.sh makes lets in both. A missing key is created.
+stack_ssh_keys() {
+    own=
+    [ "$DRY_RUN" = 1 ] || own=$(same_ssh_key "$SSH_PUBLIC_KEY_FILE")
+    if exists ssh-key "$NAME"; then
+        echo "ssh key $NAME exists"
+        SSH_KEYS=$NAME
+        [ "$own" != "$NAME" ] || return 0
+        if [ -z "$own" ]; then
+            own=$NAME-$(hostname | sed 's/\..*//')
+            hc ssh-key create --name "$own" --public-key-from-file "$SSH_PUBLIC_KEY_FILE"
+        fi
+        echo "ssh key $own is this machine's: a new server gets both"
+        SSH_KEYS="$NAME $own"
+    elif [ -n "$own" ]; then
+        echo "ssh key $own has the same public key; using it (Hetzner takes a public key once per project)"
+        SSH_KEYS=$own
+    else
+        hc ssh-key create --name "$NAME" --public-key-from-file "$SSH_PUBLIC_KEY_FILE"
+        SSH_KEYS=$NAME
+    fi
+}
+
 server_ip() {
     if [ "$DRY_RUN" = 1 ]; then
         echo "<server-ip>"

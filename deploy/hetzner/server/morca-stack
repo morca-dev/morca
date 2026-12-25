@@ -1309,7 +1309,9 @@ cmd_apply() {
     docker network create orca > /dev/null 2>&1 || true
 
     # Postgres: created once; its data is on the Volume. Later applies leave it alone.
+    pg_new=0
     if ! docker inspect postgres > /dev/null 2>&1; then
+        pg_new=1
         docker run -d --name postgres --restart always --network orca --env-file "$CONF/pg.env" \
             -v "$DATA/pg:/var/lib/postgresql/data" postgres:17-bookworm -c synchronous_commit=on > /dev/null
     elif [ "$(docker inspect -f '{{.State.Running}}' postgres)" != true ]; then
@@ -1321,6 +1323,15 @@ cmd_apply() {
         [ "$n" -lt 60 ] || die "Postgres isn't ready after 2 minutes"
         sleep 2
     done
+    # A new server on a Volume that has a database (down.sh, then up.sh) has a
+    # db-password of its own, and Postgres takes POSTGRES_PASSWORD only for an
+    # empty data directory: give the role this server's. Over stdin, so the
+    # password is in no command line; the socket inside the container needs none.
+    if [ "$pg_new" = 1 ]; then
+        printf "ALTER ROLE orca PASSWORD '%s';\n" "$(cat "$CONF/db-password")" \
+            | docker exec -i postgres psql -q -U orca -d orca -v ON_ERROR_STOP=1 -f - > /dev/null \
+            || die "couldn't set the database's password to $CONF/db-password's"
+    fi
 
     if [ "$dbonly" = 0 ]; then
         pull_all

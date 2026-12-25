@@ -239,7 +239,11 @@ SSH_PUBLIC_KEY_FILE=$HOME/.ssh/id_ed25519.pub
 The scripts' first line names both files: `deploy.sh: stack morca, settings
 .../ops-secrets/prod/hetzner.env and ~/.config/morca-hetzner/orca.local.env`.
 Two laptops share the stack's firewall, which lets in one `ADMIN_IP`: the
-last `up.sh` sets it.
+last `up.sh` sets it. A server `up.sh` makes lets in the stack's ssh key and
+the key of the machine that ran it (registered as `<NAME>-<hostname>` if the
+project doesn't have it), so either can make the server and both can deploy
+to it. An existing server's keys don't change. `down.sh --all` deletes only
+the stack's own key.
 
 ## The census: `morca.toml`
 
