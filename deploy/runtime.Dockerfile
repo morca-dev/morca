@@ -1,8 +1,8 @@
 # morca's runtime image, ghcr.io/morca-dev/morca-runtime:<morca version>, which
 # a project's image builds FROM (deploy/project.Dockerfile): morca's own
 # `morca` (bin/scheduler.mojo) and `morca_maintain` (bin/morca_maintain.mojo),
-# git, the CA bundles where objectstore, OpenSSL and flare look for
-# them, llvm-symbolizer, and the /opt/morca layout and environment that
+# git, the CA bundles where OpenSSL and flare look for them,
+# llvm-symbolizer, and the /opt/morca layout and environment that
 # deploy/hetzner and `morca aws` run. On distroless (glibc, libstdc++, CA
 # certificates and tzdata, no shell), with a static busybox for `sh` and
 # the tools the stacks run in it (`sys`, below). morca's CI builds and tests it on every
@@ -36,8 +36,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev g
 COPY pixi.toml /src/morca/pixi.toml
 COPY src /src/morca/src
 # At /src/project, the directory deploy/project.Dockerfile builds a project
-# in, so the CA bundle paths compiled into conda's libcurl and OpenSSL are
-# the same in both (below).
+# in, so the CA bundle path compiled into conda's OpenSSL is the
+# same in both (below).
 COPY deploy/runtime/pixi.toml deploy/runtime/pixi.lock /src/project/
 WORKDIR /src/project
 RUN pixi install --locked
@@ -49,13 +49,12 @@ RUN env=/src/project/.pixi/envs/default && mkdir -p /out/bin /out/share && cp pi
 RUN for b in /out/bin/*; do objcopy --compress-debug-sections=zlib "$b" || exit 1; done
 # Only the pixi environment's libraries the binaries link or dlopen: libpq
 # (postgres), flare's shims (morca ui, apps) and every tin's shim, such as
-# objectstore's and the codecs' (zstd, for Iceberg writes), and libbrotlienc,
-# which brotli-mojo dlopens itself, without a shim, from 0.3.0 on; and
+# the codecs' (zstd, for Iceberg writes), and libbrotlienc, which
+# brotli-mojo dlopens itself, without a shim, from 0.3.0 on; and
 # llvm-symbolizer, which Mojo's runtime runs to name a crash's frames, with
-# what it links. Stripped of their symbol tables. Not conda's libpsl, which
-# brings ICU (36 MB) and which libcurl alone links: the image has Debian's
-# libpsl5. Not libsqlite3 either, which links ICU too: the image runs on
-# Postgres. OpenSSL stays conda's: libcurl and libpq need 3.2. And liblake,
+# what it links. Stripped of their symbol tables. Not libsqlite3, which
+# links ICU (36 MB): the image runs on Postgres. OpenSSL is conda's: libpq
+# needs 3.2, and objectstore's TLS (evloop) loads it too. And liblake,
 # which morca.tables loads (#454), from morca-mojo's lib/: not stripped,
 # its line tables compressed like the binaries', so a crash inside it is
 # symbolised. ldd reads the package's binaries where they're installed, not
@@ -67,7 +66,7 @@ RUN env=/src/project/.pixi/envs/default && mkdir -p /out/lib /out/libexec \
     && loaded=$(ls $env/lib/libpq.so.5 $env/lib/libflare_*.so $env/lib/lib*mojo*.so 2>/dev/null) \
     && loaded="$loaded $(ls $env/lib/libbrotlienc.so.1 2>/dev/null || true)" \
     && ldd $env/bin/morca $env/bin/morca_maintain $env/lib/liblake.so /out/libexec/* $loaded 2> /dev/null \
-        | awk -v e="$env" '$3 ~ "^"e {print $3}' | grep -v -e '/libicu' -e '/libpsl' \
+        | awk -v e="$env" '$3 ~ "^"e {print $3}' \
         | sort -u | xargs -r cp -L -t /out/lib \
     && cp -L -t /out/lib $loaded \
     && ln -s libpq.so.5 /out/lib/libpq.so \
@@ -146,13 +145,12 @@ RUN cd /usr/src/git-$GIT_VERSION \
 #   bare `setpriv` (Debian builds it standalone), whatever PATH says.
 # - ldd (deploy/runtime/ldd; glibc's is bash), for the image tests.
 # - the Debian libraries the binaries, git, setpriv and /opt/morca/lib link
-#   that the base hasn't: libpsl5 for libcurl (see above) with what it
-#   links, zlib for git, libcap-ng for setpriv. Whatever ldd resolves
-#   outside /opt/morca and the base, so nothing is listed by hand.
+#   that the base hasn't: zlib for git, libcap-ng for setpriv. Whatever ldd
+#   resolves outside /opt/morca and the base, so nothing is listed by hand.
 FROM gcr.io/distroless/cc-debian12 AS base
 
 FROM debian:bookworm-slim AS sys
-RUN apt-get update && apt-get install -y --no-install-recommends busybox-static libpsl5 \
+RUN apt-get update && apt-get install -y --no-install-recommends busybox-static \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=base / /base
 COPY --from=build /out/lib /opt/morca/lib
@@ -178,12 +176,12 @@ COPY --from=build /out/bin /opt/morca/bin
 COPY --from=build /out/libexec /opt/morca/libexec
 COPY --from=build /out/share /opt/morca/share
 COPY --from=git /opt/morca /opt/morca
-# libcurl (objectstore) and OpenSSL (flare) look for CA certificates
-# under the build environment's prefix, compiled in when conda relocated
-# them: /src/project/.pixi/envs/default/ssl, here and in a project's image
-# alike. A fetch that hands flare $CONDA_PREFIX/ssl/cacert.pem finds the
-# same bundle at /opt/morca/ssl. /opt/morca/pipelines is where a project's
-# image puts its pipelines. Schedules read the base's TZif files
+# OpenSSL (objectstore, flare) looks for CA certificates under the build
+# environment's prefix, compiled in when conda relocated it:
+# /src/project/.pixi/envs/default/ssl, here and in a project's image alike.
+# A fetch that hands flare $CONDA_PREFIX/ssl/cacert.pem finds the same
+# bundle at /opt/morca/ssl. /opt/morca/pipelines is where a project's image
+# puts its pipelines. Schedules read the base's TZif files
 # (/usr/share/zoneinfo).
 COPY --from=build /src/project/.pixi/envs/default/ssl /opt/morca/ssl
 RUN mkdir -p /opt/morca/pipelines /src/project/.pixi/envs/default \

@@ -1,0 +1,1 @@
+- **No libcurl.** S3 and HTTP requests run on objectstore's own transport (evloop and OpenSSL), and the runtime image has no libcurl; `http_proxy` and the other proxy variables are no longer read (#643).
