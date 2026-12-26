@@ -1,7 +1,7 @@
 # morca's runtime image, ghcr.io/morca-dev/morca-runtime:<morca version>, which
 # a project's image builds FROM (deploy/project.Dockerfile): morca's own
 # `morca` (bin/scheduler.mojo) and `morca_maintain` (bin/morca_maintain.mojo),
-# git, libcurl, the CA bundles where libcurl, OpenSSL and flare look for
+# git, the CA bundles where objectstore, OpenSSL and flare look for
 # them, llvm-symbolizer, and the /opt/morca layout and environment that
 # deploy/hetzner and `morca aws` run. On distroless (glibc, libstdc++, CA
 # certificates and tzdata, no shell), with a static busybox for `sh` and
@@ -28,8 +28,8 @@
 # (AVX2) on amd64.
 #
 # The stages are ordered for the layer cache: `env` is the pixi environment
-# and depends only on morca's pixi.toml, src/ and the lock; `curl` and
-# `git` start from it.
+# and depends only on morca's pixi.toml, src/ and the lock; `git` takes
+# nothing from it.
 FROM ghcr.io/prefix-dev/pixi:0.78.0-bookworm AS env
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -49,7 +49,8 @@ RUN env=/src/project/.pixi/envs/default && mkdir -p /out/bin /out/share && cp pi
 RUN for b in /out/bin/*; do objcopy --compress-debug-sections=zlib "$b" || exit 1; done
 # Only the pixi environment's libraries the binaries link or dlopen: libpq
 # (postgres), flare's shims (morca ui, apps) and every tin's shim, such as
-# objectstore's and the codecs' (zstd, for Iceberg writes); and
+# objectstore's and the codecs' (zstd, for Iceberg writes), and libbrotlienc,
+# which brotli-mojo dlopens itself, without a shim, from 0.3.0 on; and
 # llvm-symbolizer, which Mojo's runtime runs to name a crash's frames, with
 # what it links. Stripped of their symbol tables. Not conda's libpsl, which
 # brings ICU (36 MB) and which libcurl alone links: the image has Debian's
@@ -64,6 +65,7 @@ RUN for b in /out/bin/*; do objcopy --compress-debug-sections=zlib "$b" || exit 
 RUN env=/src/project/.pixi/envs/default && mkdir -p /out/lib /out/libexec \
     && cp -L $env/bin/llvm-symbolizer /out/libexec/ \
     && loaded=$(ls $env/lib/libpq.so.5 $env/lib/libflare_*.so $env/lib/lib*mojo*.so 2>/dev/null) \
+    && loaded="$loaded $(ls $env/lib/libbrotlienc.so.1 2>/dev/null || true)" \
     && ldd $env/bin/morca $env/bin/morca_maintain $env/lib/liblake.so /out/libexec/* $loaded 2> /dev/null \
         | awk -v e="$env" '$3 ~ "^"e {print $3}' | grep -v -e '/libicu' -e '/libpsl' \
         | sort -u | xargs -r cp -L -t /out/lib \
@@ -73,43 +75,56 @@ RUN env=/src/project/.pixi/envs/default && mkdir -p /out/lib /out/libexec \
     && cp -L $env/lib/liblake.so /out/lib/ \
     && objcopy --compress-debug-sections=zlib /out/lib/liblake.so
 
-# git, for pipelines that clone or fetch (mojo-census's mojo_history and
-# mojo_versions): only the `git` binary (every builtin) and
-# git-remote-https, without Perl, Tcl/Tk, gettext, Python or expat (Debian's
-# git package and what it pulls in: 90 MB; this, 5 MB). Built on the image's
-# Debian against the pixi environment's libcurl, which /opt/morca/lib ships
-# anyway (objectstore links it). `curl` gathers libcurl, the pixi libraries
-# it links (not libpsl or ICU, as above) and its headers from `env`, so git
-# is built again only when the pixi environment changes.
-FROM env AS curl
-RUN env=/src/project/.pixi/envs/default && mkdir -p /deps/lib /deps/include \
-    && cp -L $env/lib/libcurl.so.4 /deps/lib/ \
-    && ldd $env/lib/libcurl.so.4 | awk -v e="$env" '$3 ~ "^"e {print $3}' \
-        | grep -v -e '/libicu' -e '/libpsl' | sort -u | xargs -r cp -L -t /deps/lib \
-    && cp -r $env/include/curl /deps/include/
-
+# git, for pipelines that clone or fetch: only the `git` binary (every
+# builtin) and git-remote-https, without Perl, Tcl/Tk, gettext, Python or
+# expat (Debian's git package and what it pulls in: 90 MB; this, 5 MB).
+# git-remote-https has a libcurl of its own, built here and linked
+# statically, with only http and https in it (#642): no libcurl.so for git in
+# the image. It links OpenSSL dynamically, against Debian's 3.0 headers, and
+# runs on the pixi environment's newer 3.x in /opt/morca/lib, which libpq and
+# flare need anyway: one OpenSSL in the image, updated with the lock. It
+# reads the CA certificates of the image's ca-certificates,
+# /etc/ssl/certs/ca-certificates.crt. Nothing here comes from the pixi
+# environment, so git is built again only when this stage changes.
 FROM debian:bookworm-slim AS git
-# The tarball is pinned by its sha256 (kernel.org's sha256sums.asc) and
-# fetched with retries from kernel.org's mirrors in turn: edge timeouts
-# failed image builds (morca #468). Bump GIT_SHA256 with GIT_VERSION.
+# The tarballs are pinned by their sha256 (git: kernel.org's sha256sums.asc;
+# curl: curl.se/info, its signature checked) and fetched with retries from
+# mirrors in turn: edge timeouts failed image builds (#468). Bump
+# GIT_SHA256 with GIT_VERSION and CURL_SHA256 with CURL_VERSION; curl's
+# security fixes reach git only through CURL_VERSION.
 ARG GIT_VERSION=2.51.2
 ARG GIT_SHA256=233d7143a2d58e60755eee9b76f559ec73ea2b3c297f5b503162ace95966b4e3
+ARG CURL_VERSION=8.24.0
+ARG CURL_SHA256=fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl gcc make libc6-dev \
-      zlib1g-dev libpsl5 xz-utils \
+      libssl-dev zlib1g-dev xz-utils \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=curl /deps /deps
-RUN f=git-$GIT_VERSION.tar.xz \
-    && for m in https://mirrors.edge.kernel.org https://cdn.kernel.org https://www.kernel.org; do \
-        curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o /tmp/$f $m/pub/software/scm/git/$f \
-          && echo "$GIT_SHA256  /tmp/$f" | sha256sum -c - && break; \
-        rm -f /tmp/$f; \
-      done \
-    && test -f /tmp/$f && tar xJf /tmp/$f -C /usr/src && rm /tmp/$f \
-    && cd /usr/src/git-$GIT_VERSION && ln -s libcurl.so.4 /deps/lib/libcurl.so \
+RUN fetch() { f=$1 sum=$2; shift 2; \
+        for u in "$@"; do \
+            curl -fsSL --retry 5 --retry-all-errors --connect-timeout 20 -o "/tmp/$f" "$u/$f" \
+                && echo "$sum  /tmp/$f" | sha256sum -c - && tar xJf "/tmp/$f" -C /usr/src && rm "/tmp/$f" && return; \
+            rm -f "/tmp/$f"; \
+        done; return 1; } \
+    && fetch curl-$CURL_VERSION.tar.xz $CURL_SHA256 https://curl.se/download \
+        https://github.com/curl/curl/releases/download/curl-$(echo $CURL_VERSION | tr . _) \
+    && fetch git-$GIT_VERSION.tar.xz $GIT_SHA256 https://mirrors.edge.kernel.org/pub/software/scm/git \
+        https://cdn.kernel.org/pub/software/scm/git https://www.kernel.org/pub/software/scm/git
+RUN cd /usr/src/curl-$CURL_VERSION \
+    && ./configure --prefix=/deps --disable-shared --enable-static --with-openssl --with-zlib \
+        --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --without-ca-path \
+        --without-libpsl --without-libidn2 --without-nghttp2 --without-brotli --without-zstd --without-libssh2 \
+        --without-librtmp --without-gssapi --disable-ldap --disable-ldaps --disable-ftp --disable-file --disable-rtsp \
+        --disable-dict --disable-telnet --disable-tftp --disable-pop3 --disable-imap --disable-smb --disable-smtp \
+        --disable-gopher --disable-mqtt --disable-ipfs --disable-websockets --disable-docs --disable-manual \
+        CFLAGS='-O2 -ffunction-sections -fdata-sections' > /tmp/configure.log \
+        || { tail -30 /tmp/configure.log; exit 1; }; \
+    make -s -j"$(nproc)" -C lib install && make -s -C include install
+RUN cd /usr/src/git-$GIT_VERSION \
     && make -j"$(nproc)" prefix=/opt/morca gitexecdir=/opt/morca/libexec/git \
         template_dir=/opt/morca/libexec/git/templates \
         NO_PERL=1 NO_TCLTK=1 NO_GETTEXT=1 NO_PYTHON=1 NO_EXPAT=1 NO_OPENSSL=1 NO_INSTALL_HARDLINKS=1 \
-        CURL_CFLAGS=-I/deps/include CURL_LDFLAGS='-L/deps/lib -lcurl -Wl,-rpath-link,/deps/lib' \
+        CURL_CFLAGS='-I/deps/include -DCURL_STATICLIB' \
+        CURL_LDFLAGS='-Wl,--gc-sections -L/deps/lib -lcurl -lssl -lcrypto' \
         git git-remote-http \
     && mkdir -p /opt/morca/bin /opt/morca/libexec/git/templates \
     && install -s git /opt/morca/libexec/git/git \
@@ -163,7 +178,7 @@ COPY --from=build /out/bin /opt/morca/bin
 COPY --from=build /out/libexec /opt/morca/libexec
 COPY --from=build /out/share /opt/morca/share
 COPY --from=git /opt/morca /opt/morca
-# libcurl (objectstore, git) and OpenSSL (flare) look for CA certificates
+# libcurl (objectstore) and OpenSSL (flare) look for CA certificates
 # under the build environment's prefix, compiled in when conda relocated
 # them: /src/project/.pixi/envs/default/ssl, here and in a project's image
 # alike. A fetch that hands flare $CONDA_PREFIX/ssl/cacert.pem finds the
