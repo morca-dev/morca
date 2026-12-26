@@ -752,10 +752,12 @@ RUN for b in /out/bin/* /out/pipelines/*; do [ -x "$b" ] || continue; \\
         objcopy --compress-debug-sections=zlib "$b" || exit 1; done
 # Only the pixi environment's libraries the binaries link or dlopen: libpq
 # (postgres), flare's shims (morca ui, apps), and every tin's shim, such as
-# objectstore's and the codecs' (zstd, for Iceberg writes). Not conda's
+# objectstore's and the codecs' (zstd, for Iceberg writes), and libbrotlienc,
+# which brotli-mojo dlopens itself, without a shim, from 0.3.0 on. Not conda's
 # libpsl and ICU, which only libcurl links: the runtime has Debian's libpsl5.
 RUN env=/src/project/.pixi/envs/default && mkdir -p /out/lib \\
     && loaded=$(ls $env/lib/libpq.so* $env/lib/libflare_*.so $env/lib/lib*mojo*.so 2>/dev/null) \\
+    && loaded="$loaded $(ls $env/lib/libbrotlienc.so.1 2>/dev/null || true)" \\
     && ldd /out/bin/* /out/pipelines/* $loaded 2> /dev/null | awk -v e="$env" '$3 ~ "^"e {print $3}' \\
         | grep -v -e '/libicu' -e '/libpsl' | sort -u | xargs -r cp -L -t /out/lib \\
     && cp -L -t /out/lib $loaded

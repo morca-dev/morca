@@ -6,8 +6,8 @@
 #     sh tests/runtime-image.sh morca-runtime:ci                 # the runtime
 #     sh tests/runtime-image.sh morca-runtime:ci --project [CPU] # and a project on it
 #
-# The runtime: morca, morca_maintain, git over HTTPS (libcurl and the CA
-# bundle), llvm-symbolizer, every binary's libraries found, and what the
+# The runtime: morca, morca_maintain, git over HTTPS (its own
+# libcurl and the CA bundle), llvm-symbolizer, every binary's libraries found, and what the
 # Hetzner stacks run in it on busybox: sh, the scheduler's cgroup start
 # (mount, setpriv), the health probe (nc) and a secret fetch. The
 # project: a scratch project that adds this commit of morca-mojo, with
@@ -31,6 +31,14 @@ echo "$out" | grep -q "expected .expire <dataset>" || fail "morca_maintain's usa
 run --entrypoint /opt/morca/libexec/llvm-symbolizer "$img" --version | grep -q LLVM || fail "llvm-symbolizer"
 run --entrypoint git "$img" ls-remote https://github.com/morca-dev/morca HEAD | grep -q HEAD \
     || fail "git over HTTPS"
+# A blobless clone, a fetch into it and a blob fetched on demand, as a
+# pipeline that reads repositories does. git's libcurl is linked into it
+# (deploy/runtime.Dockerfile), and a certificate no CA signed is refused.
+out=$(run --entrypoint sh "$img" -c 'cd /tmp && git clone -q --bare --filter=blob:none https://github.com/magmalake/zstd.mojo r \
+    && git -C r fetch -q --filter=blob:none origin +HEAD:refs/x/head && git -C r show HEAD:LICENSE | grep -c Apache > /dev/null \
+    && ! ldd /opt/morca/libexec/git/git-remote-https | grep -E "libcurl|not found" \
+    && ! git -c http.sslCAInfo=/dev/null ls-remote https://github.com/morca-dev/morca HEAD 2> /dev/null' 2>&1) \
+    || fail "git clone and fetch over HTTPS: $out"
 # Every binary and library finds what it links.
 missing=$(run --entrypoint sh "$img" -c \
     'for f in /opt/morca/bin/* /opt/morca/libexec/llvm-symbolizer /opt/morca/libexec/git/* /opt/morca/lib/*.so*; do
