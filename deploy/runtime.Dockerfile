@@ -48,9 +48,9 @@ RUN env=/src/project/.pixi/envs/default && mkdir -p /out/bin /out/share && cp pi
 # The line tables compressed, which llvm-symbolizer reads as they are.
 RUN for b in /out/bin/*; do objcopy --compress-debug-sections=zlib "$b" || exit 1; done
 # Only the pixi environment's libraries the binaries link or dlopen: libpq
-# (postgres), flare's shims (morca ui, apps) and every tin's shim, such as
-# the codecs' (zstd, for Iceberg writes), and libbrotlienc, which
-# brotli-mojo dlopens itself, without a shim, from 0.3.0 on; and
+# (postgres), flare's shims (morca ui, apps) and any tin's own shim
+# (lib*mojo*.so; morca's tins have none now), and libbrotlienc, which
+# brotli-mojo dlopens; and
 # llvm-symbolizer, which Mojo's runtime runs to name a crash's frames, with
 # what it links. Stripped of their symbol tables. Not libsqlite3, which
 # links ICU (36 MB): the image runs on Postgres. OpenSSL is conda's: libpq
@@ -63,8 +63,8 @@ RUN for b in /out/bin/*; do objcopy --compress-debug-sections=zlib "$b" || exit 
 # runtime (libKGENCompilerRTShared) would be left out (#455).
 RUN env=/src/project/.pixi/envs/default && mkdir -p /out/lib /out/libexec \
     && cp -L $env/bin/llvm-symbolizer /out/libexec/ \
-    && loaded=$(ls $env/lib/libpq.so.5 $env/lib/libflare_*.so $env/lib/lib*mojo*.so 2>/dev/null) \
-    && loaded="$loaded $(ls $env/lib/libbrotlienc.so.1 2>/dev/null || true)" \
+    && loaded=$(ls $env/lib/libpq.so.5 $env/lib/libflare_*.so 2>/dev/null) \
+    && loaded="$loaded $(ls $env/lib/libbrotlienc.so.1 $env/lib/lib*mojo*.so 2>/dev/null || true)" \
     && ldd $env/bin/morca $env/bin/morca_maintain $env/lib/liblake.so /out/libexec/* $loaded 2> /dev/null \
         | awk -v e="$env" '$3 ~ "^"e {print $3}' \
         | sort -u | xargs -r cp -L -t /out/lib \
