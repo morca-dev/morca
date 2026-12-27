@@ -30,7 +30,8 @@ the requests in the handler itself (`Counting`) and stops the loop with
 `HttpServer.close()` once there are none.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int
 from std.os import getenv
 from std.time import perf_counter_ns, sleep
 
@@ -54,33 +55,29 @@ comptime _LAST_MS = 500
 comptime _POLLIN: Int32 = 1
 
 
-def _wake(sig: c_int):
+def _wake(sig: c_int) abi("C"):
     # Only async-signal-safe calls in here. A full pipe would block `write`,
     # which a few signals don't fill.
     var b = Array[UInt8, 1](fill=UInt8(Int(sig)))
-    _ = external_call["write", Int](WAKE_FD, b.unsafe_ptr(), 1)
+    _ = libc.write(WAKE_FD, b.unsafe_ptr(), 1)
 
 
 def _readable(fd: c_int, timeout_ms: Int) -> Bool:
     """Whether `fd` has something to read, waiting up to `timeout_ms`."""
     # struct pollfd { int fd; short events; short revents; }; `events` is
     # the low half of the second int on the little-endian targets morca runs
-    # on. The argument types are dista's and flare's (`_c_poll`): one
-    # program can't declare `poll` twice with different ones.
+    # on.
     var p = Array[Int32, 2](fill=0)
     p[0] = Int32(fd)
     p[1] = _POLLIN
-    var n = external_call["poll", Int32](
-        Int(p.unsafe_ptr()), Int(1), Int32(timeout_ms)
-    )
-    _ = p[0]  # p stays alive until poll has returned
+    var n = libc.poll(p.unsafe_ptr(), 1, Int32(timeout_ms))
     return n > 0
 
 
 def _take(fd: c_int):
     """Reads the bytes the handler wrote, which `poll` found."""
     var buf = Array[UInt8, 16](fill=0)
-    _ = external_call["read", Int](fd, buf.unsafe_ptr(), 16)
+    _ = libc.read(fd, buf.unsafe_ptr(), 16)
 
 
 def _now_ms() -> Int:
@@ -109,20 +106,20 @@ def _wake_fd() -> c_int:
     """Makes SIGTERM and SIGINT write to a pipe, and returns its read end;
     or -1, leaving both as they were, if `WAKE_FD` is taken or the pipe
     can't be made."""
-    var taken = external_call["dup", c_int](WAKE_FD)
+    var taken = libc.dup(WAKE_FD)
     if taken >= 0:
-        _ = external_call["close", c_int](taken)
+        _ = libc.close(taken)
         return -1
     var fds = Array[c_int, 2](fill=-1)
-    if external_call["pipe", c_int](fds.unsafe_ptr()) != 0:
+    if libc.pipe(fds.unsafe_ptr()) != 0:
         return -1
-    if external_call["dup2", c_int](fds[1], WAKE_FD) != WAKE_FD:
-        _ = external_call["close", c_int](fds[0])
-        _ = external_call["close", c_int](fds[1])
+    if libc.dup2(fds[1], WAKE_FD) != WAKE_FD:
+        _ = libc.close(fds[0])
+        _ = libc.close(fds[1])
         return -1
-    _ = external_call["close", c_int](fds[1])
-    _ = external_call["signal", Int](SIGTERM, _wake)
-    _ = external_call["signal", Int](SIGINT, _wake)
+    _ = libc.close(fds[1])
+    _ = libc.signal(SIGTERM, _wake)
+    _ = libc.signal(SIGINT, _wake)
     return fds[0]
 
 
@@ -217,7 +214,7 @@ def _drain(s: _Stopping, stop: AtomicFlag):
     while not stop.is_set():
         if _now_ms() - told >= _LAST_MS:
             print("morca ui: a request is still running: exiting without it")
-            external_call["_exit", NoneType](c_int(1))
+            libc._exit(c_int(1))
         sleep(0.01)
 
 

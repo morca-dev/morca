@@ -33,7 +33,7 @@ worker's run resumes the run it was given, so `run`, which creates one,
 and `status` without a run need the database.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 
 from json import Value, loads
@@ -393,7 +393,7 @@ struct StateApi(Copyable, Movable):
 
 def _exit_now(run: Int, why: String):
     print("run", run, why, flush=True)
-    external_call["_exit", NoneType](Int32(1))
+    libc._exit(Int32(1))
 
 
 struct HttpBeat(Beater):
@@ -421,10 +421,7 @@ struct HttpBeat(Beater):
         self.parent = parent
 
     def beat(mut self) raises:
-        if (
-            self.parent > 0
-            and Int(external_call["getppid", Int32]()) != self.parent
-        ):
+        if self.parent > 0 and Int(libc.getppid()) != self.parent:
             # The worker is gone: beating on would keep the run from being
             # requeued while nothing is left to report how it ends.
             _exit_now(

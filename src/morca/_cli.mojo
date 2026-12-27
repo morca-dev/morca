@@ -52,7 +52,7 @@ usage error, 3 for any other error (the database, a run that can't be
 resumed).
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv, makedirs
 from std.random import seed
 from std.sys import argv, exit
@@ -120,8 +120,8 @@ def seed_random():
     seed it), and overwrite each other's manifest lists.
     """
     var ts = List[Int64](length=2, fill=0)
-    _ = external_call["clock_gettime", Int32](Int32(0), ts.unsafe_ptr())
-    var pid = Int(external_call["getpid", Int32]())
+    _ = libc.clock_gettime(Int32(0), ts.unsafe_ptr())
+    var pid = Int(libc.getpid())
     seed(Int(ts[0]) * 1_000_000_000 + Int(ts[1]) ^ (pid << 40))
 
 

@@ -9,7 +9,8 @@ holds about 300 MiB at once, its largest process about 200, and it uses
 about twice `HOG_SECONDS` of CPU on about two cores.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int
 from std.memory import stack_allocation
 from std.os import getenv
 from std.sys import argv
@@ -44,7 +45,7 @@ def hog(mut ctx: Ctx, m: Month) raises -> Int:
     var child = spawn([absolute(String(argv()[0]))], env=["HOG_CHILD=1"])
     var x = _hold(Int(_env("HOG_MB", "200")), seconds)
     var status = stack_allocation[1, c_int]()
-    _ = external_call["waitpid", c_int](c_int(child), status, c_int(0))
+    _ = libc.waitpid(c_int(child), status, c_int(0))
     ctx.log(String("held ", m, " for ", seconds, " s"))
     return x
 

@@ -1,7 +1,7 @@
 """The sampler (`morca._internal.sample`): what it makes of Linux's /proc, and a line
 read from the machine the test runs on, Linux or macOS."""
 
-from std.ffi import c_int, external_call
+import libc
 from std.os import getenv, makedirs
 from std.testing import TestSuite, assert_equal, assert_true
 
@@ -100,7 +100,7 @@ def test_location() raises:
 
 
 def test_a_line_of_this_machine() raises:
-    var s = Sampler(Int(external_call["getpid", c_int]()), "", default_dirs())
+    var s = Sampler(Int(libc.getpid()), "", default_dirs())
     var junk = 0
     for k in range(3_000_000):
         junk += k * k % 7
@@ -148,7 +148,7 @@ def test_container_ids() raises:
     var root = String(
         getenv("TMPDIR", "/tmp"),
         "/morca-cg-",
-        Int(external_call["getpid", c_int]()),
+        Int(libc.getpid()),
     )
     var id = String(
         "a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0a1b2"

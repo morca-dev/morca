@@ -21,7 +21,8 @@ environment variables that hold a run's secrets (`morca register --secret`),
 and `mask` replaces their values with `***`.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int, c_size_t
 from std.os import getenv, makedirs, remove
 from std.os.path import exists
 
@@ -101,7 +102,7 @@ def mask_main() -> Int:
     var buf = List[UInt8](length=65536, fill=0)
     var line = List[UInt8]()
     while True:
-        var n = external_call["read", Int](c_int(0), buf.unsafe_ptr(), 65536)
+        var n = libc.read(c_int(0), buf.unsafe_ptr(), 65536)
         if n <= 0:
             break
         for i in range(n):
@@ -117,8 +118,10 @@ def mask_main() -> Int:
 def _write_out(data: List[UInt8]):
     var at = 0
     while at < len(data):
-        var n = external_call["write", Int](
-            c_int(1), data.unsafe_ptr().unsafe_offset(at), len(data) - at
+        var n = libc.write(
+            c_int(1),
+            data.unsafe_ptr().unsafe_offset(at),
+            c_size_t(len(data) - at),
         )
         if n <= 0:
             return
@@ -195,9 +198,7 @@ def write_location(location: String, data: Span[UInt8, _]) raises:
         FileIOResolver().write(location, Span(masked))
         return
     makedirs(_parent(location), exist_ok=True)
-    var tmp = String(
-        location, ".", Int(external_call["getpid", c_int]()), ".tmp"
-    )
+    var tmp = String(location, ".", Int(libc.getpid()), ".tmp")
     try:
         with open(tmp, "w") as f:
             f.write_bytes(Span(masked))
@@ -208,12 +209,7 @@ def write_location(location: String, data: Span[UInt8, _]) raises:
             pass
         raise e
     var to = location
-    if (
-        external_call["rename", c_int](
-            tmp.as_c_string_span(), to.as_c_string_span()
-        )
-        != 0
-    ):
+    if libc.rename(tmp.as_c_string_span(), to.as_c_string_span()) != 0:
         try:
             remove(tmp)
         except:
@@ -241,4 +237,4 @@ def location_exists(location: String) -> Bool:
 
 def utc_now() -> String:
     """The time now, to the second, as `YYYY-MM-DDTHH:MM:SSZ`."""
-    return String(Civil.of(external_call["time", Int64](Int(0))), "Z")
+    return String(Civil.of(Int64(libc.time())), "Z")

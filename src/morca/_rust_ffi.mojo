@@ -33,7 +33,7 @@ from std.atomic import Atomic, Ordering
 from std.ffi import OwnedDLHandle, RTLD
 from std.memory import OwnedPointer
 from std.memory.alloc import unsafe_alloc
-from std.ffi import external_call
+import libc
 from std.os import getenv, listdir, makedirs, remove, rmdir
 from std.os.path import exists, isdir, islink
 from std.sys import CompilationTarget
@@ -290,7 +290,7 @@ def _output_dir() raises -> String:
     var dir = String(
         tmp,
         "/morca-rust-",
-        external_call["getpid", Int32](),
+        libc.getpid(),
         "-",
         Int(monotonic()),
     )

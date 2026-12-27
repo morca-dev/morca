@@ -20,7 +20,7 @@ so a restart asks again) and sends the browser back. The same requests as
 the limits' (`exempt`: sessions, API tokens, the worker API) never see it.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 
 from flare.crypto.random import random_bytes
@@ -48,7 +48,7 @@ comptime SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js"
 
 
 def _now() -> Int:
-    return Int(external_call["time", Int64](Int(0)))
+    return Int(Int64(libc.time()))
 
 
 def sign(key: Span[UInt8, _], expiry: Int) -> String:

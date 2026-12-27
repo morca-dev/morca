@@ -80,7 +80,8 @@ stop it with `--pid` or `--until`. A line it can't write is dropped with
 one message, and it carries on: a sampler never fails a run.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_char, c_int, c_size_t, CStringSpan
 from std.os import getenv, listdir, makedirs
 from std.os.path import exists
 from std.sys.info import CompilationTarget
@@ -352,14 +353,6 @@ def _read(path: String) -> String:
         return ""
 
 
-def _cstr(s: String) -> List[UInt8]:
-    var b = List[UInt8](capacity=s.byte_length() + 1)
-    for c in s.as_bytes():
-        b.append(c)
-    b.append(0)
-    return b^
-
-
 def _u64(b: List[UInt8], at: Int) -> Int:
     """The little-endian 64-bit value at `at`."""
     var v = 0
@@ -377,21 +370,24 @@ def _u32(b: List[UInt8], at: Int) -> Int:
 
 def _peek(address: Int, n: Int) -> List[UInt8]:
     """A copy of `n` bytes at `address`, memory a C call handed back."""
-    var b = List[UInt8](length=n, fill=0)
-    _ = external_call["memcpy", Int](b.unsafe_ptr(), address, n)
-    return b^
+    if n <= 0:
+        return List[UInt8]()
+    var p = ImmPointer[UInt8, ImmUnsafeUntrackedOrigin](
+        unsafe_from_address=address
+    )
+    return List[UInt8](Span(unsafe_ptr=p, length=n))
 
 
 def _wall() -> Float64:
     var ts = List[Int64](length=2, fill=0)
-    _ = external_call["clock_gettime", Int32](Int32(0), ts.unsafe_ptr())
+    _ = libc.clock_gettime(Int32(0), ts.unsafe_ptr())
     return Float64(ts[0]) + Float64(ts[1]) / 1e9
 
 
 def _self_cpu() -> Float64:
     """This process's user and system CPU seconds (getrusage)."""
     var buf = List[UInt8](length=256, fill=0)
-    _ = external_call["getrusage", c_int](c_int(0), buf.unsafe_ptr())
+    _ = libc.getrusage(c_int(0), buf.unsafe_ptr())
     var p = buf.copy()
     return (
         Float64(_u64(p, 0))
@@ -403,7 +399,7 @@ def _self_cpu() -> Float64:
 
 def _hostname() -> String:
     var buf = List[UInt8](length=256, fill=0)
-    if external_call["gethostname", c_int](buf.unsafe_ptr(), Int(255)) != 0:
+    if libc.gethostname(buf.unsafe_ptr(), 255) != 0:
         return "unknown"
     var n = 0
     while n < 255 and buf[n] != 0:
@@ -415,13 +411,13 @@ def alive(pid: Int) -> Bool:
     """Whether a process `pid` is running: one that has exited is dead,
     though its parent hasn't reaped it yet (a shell running the sampler in
     front doesn't reap the job it watches until the sampler ends)."""
-    if external_call["kill", c_int](c_int(pid), c_int(0)) != 0:
+    if libc.kill(c_int(pid), c_int(0)) != 0:
         return False
     comptime if CompilationTarget.is_macos():
         # PROC_PIDTBSDINFO: pbi_status is SZOMB (5) for a zombie, or the
         # call fails for one.
         var info = List[UInt8](length=160, fill=0)
-        var n = external_call["proc_pidinfo", c_int](
+        var n = libc.proc_pidinfo(
             c_int(pid), c_int(3), UInt64(0), info.unsafe_ptr(), c_int(136)
         )
         return n >= 8 and _u32(info, 4) != 5
@@ -504,12 +500,9 @@ def _disk(path: String) -> Optional[Disk]:
     if not exists(path):
         return None
     var buf = List[UInt8](length=4096, fill=0)
-    var c = _cstr(path)
+    var c = path
     comptime if CompilationTarget.is_macos():
-        if (
-            external_call["statfs", c_int](c.unsafe_ptr(), buf.unsafe_ptr())
-            != 0
-        ):
+        if libc.statfs(c.as_c_string_span(), buf.unsafe_ptr()) != 0:
             return None
         var p = buf.copy()
         var bs = _u32(p, 0)
@@ -520,10 +513,7 @@ def _disk(path: String) -> Optional[Disk]:
             path, blocks * bs, (blocks - bfree) * bs, bavail * bs, _u64(p, 48)
         )
     else:
-        if (
-            external_call["statvfs", c_int](c.unsafe_ptr(), buf.unsafe_ptr())
-            != 0
-        ):
+        if libc.statvfs(c.as_c_string_span(), buf.unsafe_ptr()) != 0:
             return None
         var p = buf.copy()
         var bs = _u64(p, 8)  # f_frsize
@@ -548,10 +538,10 @@ struct Mem(Copyable, Movable):
 def _sysctl_u64(name: String) -> Int:
     var buf = List[UInt8](length=8, fill=0)
     var len = List[Int](length=1, fill=8)
-    var c = _cstr(name)
+    var c = name
     if (
-        external_call["sysctlbyname", c_int](
-            c.unsafe_ptr(), buf.unsafe_ptr(), len.unsafe_ptr(), Int(0), Int(0)
+        libc.sysctlbyname(
+            c.as_c_string_span(), buf.unsafe_ptr(), len.unsafe_ptr()
         )
         != 0
     ):
@@ -602,7 +592,7 @@ struct Sampler(Movable):
         self.disks = List[String]()
         self.task = 0
         comptime if CompilationTarget.is_macos():
-            self.task = external_call["task_self_trap", UInt32]()
+            self.task = libc.task_self_trap()
         else:
             try:
                 for d in listdir("/sys/block"):
@@ -628,10 +618,10 @@ struct Sampler(Movable):
             var n = List[UInt32](length=1, fill=0)
             var info = List[Int](length=1, fill=0)
             var count = List[UInt32](length=1, fill=0)
-            var host = external_call["mach_host_self", UInt32]()
+            var host = libc.mach_host_self()
             # PROCESSOR_CPU_LOAD_INFO: user, system, idle, nice per core.
             if (
-                external_call["host_processor_info", c_int](
+                libc.host_processor_info(
                     host,
                     c_int(2),
                     n.unsafe_ptr(),
@@ -653,8 +643,8 @@ struct Sampler(Movable):
                 for k in range(8):
                     out[0][k] += t[k]
                 out.append(t^)
-            _ = external_call["vm_deallocate", c_int](
-                self.task, info[0], Int(count[0]) * 4
+            _ = libc.vm_deallocate(
+                self.task, c_size_t(info[0]), c_size_t(count[0]) * 4
             )
             return out^
         else:
@@ -665,12 +655,12 @@ struct Sampler(Movable):
             var total = _sysctl_u64("hw.memsize")
             var buf = List[UInt8](length=256, fill=0)
             var count = List[UInt32](length=1, fill=38)  # HOST_VM_INFO64_COUNT
-            var host = external_call["mach_host_self", UInt32]()
-            _ = external_call["host_statistics64", c_int](
+            var host = libc.mach_host_self()
+            _ = libc.host_statistics64(
                 host, c_int(4), buf.unsafe_ptr(), count.unsafe_ptr()
             )
             var p = buf.copy()
-            var page = Int(external_call["getpagesize", c_int]())
+            var page = Int(libc.getpagesize())
             var wired = _u32(p, 12)
             var purgeable = _u32(p, 88)
             var compressed = _u32(p, 128)
@@ -679,13 +669,9 @@ struct Sampler(Movable):
             var used = (internal - purgeable + wired + compressed) * page
             var swap = List[UInt8](length=32, fill=0)
             var len = List[Int](length=1, fill=32)
-            var name = _cstr("vm.swapusage")
-            _ = external_call["sysctlbyname", c_int](
-                name.unsafe_ptr(),
-                swap.unsafe_ptr(),
-                len.unsafe_ptr(),
-                Int(0),
-                Int(0),
+            var name = String("vm.swapusage")
+            _ = libc.sysctlbyname(
+                name.as_c_string_span(), swap.unsafe_ptr(), len.unsafe_ptr()
             )
             return Mem(
                 total,
@@ -721,7 +707,7 @@ struct Sampler(Movable):
             # counts, ifi_ibytes and ifi_obytes.
             var out = Dict[String, Tuple[Int, Int]]()
             var head = List[Int](length=1, fill=0)
-            if external_call["getifaddrs", c_int](head.unsafe_ptr()) != 0:
+            if libc.getifaddrs(head.unsafe_ptr()) != 0:
                 return out^
             var at = head[0]
             while at != 0:
@@ -731,13 +717,25 @@ struct Sampler(Movable):
                 if addr != 0 and data != 0 and Int(_peek(addr, 2)[1]) == 18:
                     # AF_LINK
                     var np = _u64(ifa, 8)
-                    var n = external_call["strlen", Int](np)
-                    var name = String(from_utf8_lossy=Span(_peek(np, n)))
+                    var name = String(
+                        StringSpan(
+                            unsafe_from_utf8=CStringSpan(
+                                unsafe_from_ptr=ImmPointer[
+                                    c_char, ImmUnsafeUntrackedOrigin
+                                ](unsafe_from_address=np)
+                            )
+                        )
+                    )
                     var d = _peek(data, 48)
                     if not name.startswith("lo"):
                         out[name] = (_u32(d, 40), _u32(d, 44))
                 at = _u64(ifa, 0)
-            external_call["freeifaddrs", NoneType](head[0])
+            if head[0] != 0:
+                libc.freeifaddrs(
+                    MutPointer[UInt8, MutUnsafeUntrackedOrigin](
+                        unsafe_from_address=head[0]
+                    )
+                )
             return out^
         else:
             return parse_net_dev(_read("/proc/net/dev"))
@@ -932,7 +930,7 @@ def tree_rss(root: Int, argv0: String = "") -> Int:
             var pid = todo.pop()
             n += 1
             if (
-                external_call["proc_pidinfo", c_int](
+                libc.proc_pidinfo(
                     c_int(pid),
                     c_int(4),  # PROC_PIDTASKINFO
                     UInt64(0),
@@ -944,7 +942,7 @@ def tree_rss(root: Int, argv0: String = "") -> Int:
                 total += _u64(info, 8)
             # PROC_PPID_ONLY: the children's pids, as bytes.
             var got = Int(
-                external_call["proc_listpids", c_int](
+                libc.proc_listpids(
                     UInt32(6),
                     UInt32(pid),
                     buf.unsafe_ptr(),
@@ -956,7 +954,7 @@ def tree_rss(root: Int, argv0: String = "") -> Int:
                     todo.append(Int(buf[k]))
         return total
     else:
-        var page = Int(external_call["getpagesize", c_int]())
+        var page = Int(libc.getpagesize())
         var parent = Dict[Int, Int]()
         var rss = Dict[Int, Int]()
         var matched = List[Int]()
@@ -1014,9 +1012,9 @@ def tree_usage(roots: List[Int]) -> Dict[Int, Tuple[Int, Float64]]:
     comptime if CompilationTarget.is_linux():
         if len(roots) == 0:
             return out^
-        var page = Int(external_call["getpagesize", c_int]())
+        var page = Int(libc.getpagesize())
         # _SC_CLK_TCK is 2 on Linux.
-        var hz = Int(external_call["sysconf", Int](c_int(2)))
+        var hz = Int(libc.sysconf(c_int(2)))
         if hz <= 0:
             hz = 100
         var procs = Dict[Int, PidUsage]()
@@ -1077,17 +1075,15 @@ def default_dirs() -> List[String]:
 
 def append_line(path: String, line: String) raises:
     """Appends `line` and a newline to the file at `path`."""
-    var c = _cstr(path)
-    var mode = _cstr("a")
-    var f = external_call["fopen", Int](c.unsafe_ptr(), mode.unsafe_ptr())
-    if f == 0:
+    var c = path
+    var mode = String("a")
+    var f = libc.fopen(c.as_c_string_span(), mode.as_c_string_span())
+    if not f:
         raise Error("can't open ", path)
     var text = String(line, "\n")
-    var n = external_call["fwrite", Int](
-        text.unsafe_ptr(), Int(1), text.byte_length(), f
-    )
-    var closed = external_call["fclose", c_int](f)
-    if n != text.byte_length() or closed != 0:
+    var n = libc.fwrite(text.unsafe_ptr(), 1, c_size_t(text.byte_length()), f)
+    var closed = libc.fclose(f)
+    if Int(n) != text.byte_length() or closed != 0:
         raise Error("can't write ", path)
 
 
@@ -1104,9 +1100,8 @@ def _trim(path: String, keep: Int) raises:
     var tmp = String(path, ".tmp")
     with open(tmp, "w") as f:
         f.write(out)
-    var a = _cstr(tmp)
-    var b = _cstr(path)
-    if external_call["rename", c_int](a.unsafe_ptr(), b.unsafe_ptr()) != 0:
+    var to = path
+    if libc.rename(tmp.as_c_string_span(), to.as_c_string_span()) != 0:
         raise Error("can't replace ", path)
 
 

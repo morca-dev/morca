@@ -13,7 +13,7 @@ kind, holding none of their results: the run's members are idle, and may
 be drained while the run goes on.
 """
 
-from std.ffi import c_int, external_call
+import libc
 from std.os import getenv
 from std.time import sleep
 
@@ -33,7 +33,7 @@ from morca import (
 def _mark(kind: String, n: Int) raises -> Int:
     var out = getenv("GPUFAN_OUT")
     if out:
-        var pid = Int(external_call["getpid", c_int]())
+        var pid = Int(libc.getpid())
         with open(String(out, "/", kind, "-", pid, ".env"), "w") as f:
             f.write(
                 "DISTA_GROUP=",

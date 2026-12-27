@@ -9,7 +9,8 @@ member's dista worker gives up on a head that's gone after
 `DISTA_CONNECT_TIMEOUT` (10 s), as well as being stopped when its run ends.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int
 
 from dista.socket import Listener
 
@@ -92,4 +93,4 @@ def start_dista_worker(
 
 def stop_group(pid: Int):
     """SIGTERM to `pid`'s process group (dista exits on it)."""
-    _ = external_call["kill", c_int](c_int(-pid), c_int(15))
+    _ = libc.kill(c_int(-pid), c_int(15))

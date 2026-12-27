@@ -3,6 +3,7 @@ lifetime (`morca._internal.tokens`), which URLs a token may be sent to, and the
 credentials file and its mode (`morca._internal.remote`). tests/remote.sh runs the
 whole of it against `morca ui`."""
 
+import libc
 from std.os import getenv, listdir, remove, setenv, stat
 from std.os.path import exists
 from json import loads
@@ -191,11 +192,9 @@ def test_credentials_others_can_read_refused() raises:
 
 
 def external_chmod(mut path: String, mode: Int) -> Int:
-    from std.ffi import c_int, c_uint, external_call
+    from std.ffi import c_uint
 
-    return Int(
-        external_call["chmod", c_int](path.as_c_string_span(), c_uint(mode))
-    )
+    return Int(libc.chmod(path.as_c_string_span(), c_uint(mode)))
 
 
 def test_status_says_why_queued_runs_wait() raises:

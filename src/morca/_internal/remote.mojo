@@ -39,7 +39,8 @@ prints over the database. The token is never in a URL, an argument or a
 message.
 """
 
-from std.ffi import c_int, c_uint, external_call
+import libc
+from std.ffi import c_int, c_uint
 from std.os import getenv, makedirs, remove, stat
 from std.os.path import dirname, exists
 from std.sys import stderr
@@ -248,23 +249,18 @@ def write_credentials(path: String, creds: List[Credential]) raises:
     )
     for c in creds:
         text.write(c.url, "\t", c.user, "\t", c.expires, "\t", c.token, "\n")
-    var tmp = String(path, ".", Int(external_call["getpid", c_int]()), ".tmp")
-    var old = external_call["umask", c_uint](c_uint(0o077))
+    var tmp = String(path, ".", Int(libc.getpid()), ".tmp")
+    var old = libc.umask(c_uint(0o077))
     try:
         with open(tmp, "w") as f:
             f.write(text)
     finally:
-        _ = external_call["umask", c_uint](old)
+        _ = libc.umask(old)
     if _mode(tmp) != 0o600:
         remove(tmp)
         raise Error("morca: couldn't make ", tmp, " mode 600")
     var final = path
-    if (
-        external_call["rename", c_int](
-            tmp.as_c_string_span(), final.as_c_string_span()
-        )
-        != 0
-    ):
+    if libc.rename(tmp.as_c_string_span(), final.as_c_string_span()) != 0:
         remove(tmp)
         raise Error("morca: couldn't write ", path)
 
@@ -437,13 +433,12 @@ struct Api(Movable):
 
 
 def _isatty() -> Bool:
-    return external_call["isatty", c_int](c_int(0)) == 1
+    return libc.isatty(c_int(0)) == 1
 
 
 def _shell(cmd: String) -> Int:
-    var c = List[UInt8](cmd.as_bytes())
-    c.append(0)
-    return Int(external_call["system", c_int](c.unsafe_ptr()))
+    var c = cmd
+    return Int(libc.system(c.as_c_string_span()))
 
 
 def _read_password() raises -> String:
@@ -464,7 +459,7 @@ def _read_password() raises -> String:
 
 def _hostname() -> String:
     var buf = List[UInt8](length=256, fill=0)
-    if external_call["gethostname", c_int](buf.unsafe_ptr(), Int(255)) != 0:
+    if libc.gethostname(buf.unsafe_ptr(), 255) != 0:
         return "cli"
     var n = 0
     while n < 255 and buf[n] != 0:

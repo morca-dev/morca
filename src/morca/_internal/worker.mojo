@@ -76,7 +76,8 @@ queues it again, for this worker or another, whatever its trigger
 started has its start given back.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int
 from std.os import getenv, makedirs, setenv
 from std.sys.info import CompilationTarget, num_logical_cores
 from std.time import perf_counter_ns, sleep
@@ -357,9 +358,7 @@ struct Worker(Movable):
             env.append(String("MORCA_IMAGE=", self.image))
         env.append(String("MORCA_STATE_URL=", self.api.url))
         env.append(String("MORCA_STATE_TOKEN=", self.token))
-        env.append(
-            String("MORCA_WORKER_PID=", external_call["getpid", c_int]())
-        )
+        env.append(String("MORCA_WORKER_PID=", libc.getpid()))
         env.append(String("MORCA_RUN=", spec.run))
         makedirs(self.dir, exist_ok=True)
         var stage = String(
@@ -787,7 +786,7 @@ struct Worker(Movable):
             for pid in self.held.due(self.contained, held_s):
                 self.stalled[pid] = True
                 # Its own process group (spawned with group=True).
-                _ = external_call["kill", c_int](c_int(-pid), c_int(9))
+                _ = libc.kill(c_int(-pid), c_int(9))
                 try:
                     ref c = self.contained[pid]
                     print(
@@ -843,7 +842,7 @@ struct Worker(Movable):
             self.drains.learn(self.advertise)
             for pid in self.drains.overdue(now):
                 print("killing drained member pid", pid, flush=True)
-                _ = external_call["kill", c_int](c_int(-pid), c_int(9))
+                _ = libc.kill(c_int(-pid), c_int(9))
             # With its GPUs, those its processes don't hold now (a member
             # just stopped holds its own until it's reaped), and that it
             # starts members of a group (`groups`, DISTA_GROUP).

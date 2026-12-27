@@ -7,7 +7,7 @@ warehouse `main` sets then (`MORCA_WAREHOUSE`), as a cluster's workers see
 theirs; each test has datasets of its own in it.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv, setenv
 from std.os.path import exists
 from std.testing import assert_equal, assert_true
@@ -63,7 +63,7 @@ comptime ROWS = 4
 
 
 def _pid() -> Int:
-    return Int(external_call["getpid", Int32]())
+    return Int(libc.getpid())
 
 
 def _rows(month: String, start: Int, n: Int) raises -> List[RecordBatch]:
