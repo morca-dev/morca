@@ -3,7 +3,7 @@
 A pipeline binary takes `MORCA_DATABASE_URL=sqlite:<path>` (or
 `sqlite://<path>`, so `sqlite:///var/orca/runs.db` is an absolute path):
 `run`, `resume` and `status` then keep pipelines, runs, steps, attempts,
-reads and commits in that file, through sqlite-mojo, with nothing to
+reads and commits in that file, through sqlite, with nothing to
 operate. A run killed anywhere is resumed from the file as from Postgres,
 by the same `RunStore` code path. The scheduler, the UI and morca's other
 commands stay on Postgres (`morca._internal.state.State` refuses a SQLite URL).

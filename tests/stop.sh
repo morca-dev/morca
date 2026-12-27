@@ -105,15 +105,15 @@ rm -f "$db" "$db-wal" "$db-shm"
 code=0
 MORCA_DATABASE_URL="sqlite:$db" STOP_SLOW=60 ./build/stop run --partitions 2024-01 >> "$log" 2>&1 || code=$?
 [ "$code" -eq 1 ] || fail "the SQLite run exited $code"
-[ "$(sqlite3 "$db" "SELECT status || '|' || error FROM runs")" \
+[ "$(python3 tests/sql.py "$db" "SELECT status || '|' || error FROM runs")" \
     = "failed|step slow 2024-01 timed out after 2 s (timeout_seconds), so its process was stopped" ] \
-    || fail "the SQLite run: $(sqlite3 "$db" "SELECT status, error FROM runs")"
-[ "$(sqlite3 "$db" "SELECT status FROM attempts")" = failed ] || fail "the SQLite attempt"
+    || fail "the SQLite run: $(python3 tests/sql.py "$db" "SELECT status, error FROM runs")"
+[ "$(python3 tests/sql.py "$db" "SELECT status FROM attempts")" = failed ] || fail "the SQLite attempt"
 
 # A cancel on SQLite (#527), asked in the file as there's no `morca cancel`
 # for one: the heartbeat stops the run once cancel_at has passed.
 rm -f "$db" "$db-wal" "$db-shm"
-sq() { sqlite3 -cmd '.timeout 5000' "$db" "$1"; }
+sq() { python3 tests/sql.py "$db" "$1"; }
 MORCA_DATABASE_URL="sqlite:$db" STOP_WAIT=60 ./build/stop run --partitions 2024-02 >> "$log" 2>&1 &
 pid=$!
 i=0

@@ -69,7 +69,7 @@ sqlite:*)
     # Past the stale limit, so a write the lock held up past the busy
     # timeout is retried on the file opened again, not given up on.
     export MORCA_DB_RETRY_SECONDS=${MORCA_DB_RETRY_SECONDS:-5}
-    q() { sqlite3 -cmd '.timeout 5000' "$db" "$(echo "$1" | sed 's/orca\.//g')"; }
+    q() { python3 tests/sql.py "$db" "$(echo "$1" | sed 's/orca\.//g')"; }
     ;;
 *)
     q() { psql "$MORCA_DATABASE_URL" -Atc "$1"; }
@@ -196,9 +196,7 @@ for seed in ${CHAOS_SEEDS:-1 2 3}; do
         elif [ "$action" -lt 9 ]; then
             sleep "0.$((RANDOM % 8 + 1))"
             if [ -n "${db:-}" ]; then
-                printf 'BEGIN EXCLUSIVE;\n.shell sleep %s\nCOMMIT;\n' \
-                    "$((RANDOM % 2)).$((RANDOM % 9 + 1))" \
-                    | sqlite3 -cmd '.timeout 5000' "$db" > /dev/null \
+                python3 tests/sql.py --lock "$((RANDOM % 2)).$((RANDOM % 9 + 1))" "$db" \
                     || fail "couldn't lock the file"
             else
                 pg_ctl -D "$MORCA_PGDATA" -m immediate -w restart > /dev/null 2>&1 \
