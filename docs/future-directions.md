@@ -60,7 +60,7 @@ Tracked in [#82](https://github.com/morca-dev/morca/issues/82).
 
 ### 2. A second real backend: SQLite
 
-`SqliteStore` over `sqlite-mojo`, for single-node morca (a laptop, one VM, CI)
+`SqliteStore` over ehsanmok/sqlite, for single-node morca (a laptop, one VM, CI)
 with resumable runs and nothing to operate. It is the backend that proves the
 trait's shape; a trait with one implementation is a cost and a trait with a
 hypothetical third is a guess. `tests/chaos.sh` should pass against it, with

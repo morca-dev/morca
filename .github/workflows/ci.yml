@@ -589,7 +589,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/parquet.mojo, ref: 64f182032873b7caf069bec5a9fdc64041ac1489, path: parquet.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 7920f7cfb37543834035694746c67a229b3102e2, path: iceberg.mojo}
+        with: {repository: magmalake/iceberg.mojo, ref: 5929d0b6b988e4768fbe4b62bca11124923181e0, path: iceberg.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: e74bff7fef4929770a0bcc59cb781c7fe65f64aa, path: threads.mojo}
       - uses: actions/checkout@v4
@@ -614,8 +614,6 @@ jobs:
         with: {repository: magmalake/lz4.mojo, ref: 4a6c16a444ffa0b3c77e8b329aa420348caa2d0b, path: lz4.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/brotli.mojo, ref: 355113d2a4dd1cb351c086b6de6826eb0c438cda, path: brotli.mojo}
-      - uses: actions/checkout@v4
-        with: {repository: magmalake/sqlite.mojo, ref: fa7a325f59b93ca3d8c0e1c368f9231f89ffe7c4, path: sqlite.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/postgres.mojo, ref: 9192ab6bdd7488f1880511785f0b94c54e3b6d89, path: postgres.mojo}
       # Off before setup-pixi restores rattler's git cache: git's
@@ -689,7 +687,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/parquet.mojo, ref: 64f182032873b7caf069bec5a9fdc64041ac1489, path: parquet.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 7920f7cfb37543834035694746c67a229b3102e2, path: iceberg.mojo, persist-credentials: false}
+        with: {repository: magmalake/iceberg.mojo, ref: 5929d0b6b988e4768fbe4b62bca11124923181e0, path: iceberg.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: e74bff7fef4929770a0bcc59cb781c7fe65f64aa, path: threads.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -714,8 +712,6 @@ jobs:
         with: {repository: magmalake/lz4.mojo, ref: 4a6c16a444ffa0b3c77e8b329aa420348caa2d0b, path: lz4.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/brotli.mojo, ref: 355113d2a4dd1cb351c086b6de6826eb0c438cda, path: brotli.mojo, persist-credentials: false}
-      - uses: actions/checkout@v4
-        with: {repository: magmalake/sqlite.mojo, ref: fa7a325f59b93ca3d8c0e1c368f9231f89ffe7c4, path: sqlite.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/postgres.mojo, ref: 9192ab6bdd7488f1880511785f0b94c54e3b6d89, path: postgres.mojo, persist-credentials: false}
       # Off before setup-pixi restores rattler's git cache: git's

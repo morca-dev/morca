@@ -117,7 +117,7 @@ One schema, `morca`, created and migrated by the binary at start-up (a `schema_v
 
 ## Single-node morca on SQLite
 
-`SqliteStore` (#82, over sqlite-mojo 0.3.5) is the second `RunStore` with a disk behind it, for a laptop, one VM or CI: resumable runs and nothing to operate.
+`SqliteStore` (#82, over ehsanmok/sqlite) is the second `RunStore` with a disk behind it, for a laptop, one VM or CI: resumable runs and nothing to operate.
 
 - **The same tables, without the schema.** `pipelines`, `pipeline_versions`, `runs`, `steps`, `attempts`, `reads`, `commits`, with Postgres's column names, holding what a pipeline binary writes (none of the scheduler's columns). A step's input and output are hex text; times are Unix seconds to the millisecond. It has migrations of its own, applied in `BEGIN IMMEDIATE`, as Postgres's are under an advisory lock. Run numbers are `AUTOINCREMENT`, never given out twice in one file, since commits are recognised by them. A new file starts again at run 1, so a warehouse must not outlive its runs' file (as with a Postgres database).
 - **One writer at a time.** WAL mode: readers (`status`, `sqlite3`) and the writer don't block each other, but writers take turns. Each change is one `BEGIN IMMEDIATE` transaction, which takes the write lock up front; a writer that finds it taken waits a second (`busy_timeout`) and then fails, and the owned run's writes are retried on the file opened again for `MORCA_DB_RETRY_SECONDS`, as `PgStore` reconnects. A claim is one guarded `UPDATE`, so two resumes racing for a run can't both win, and every attempt checks ownership in its own transaction. Several runs' processes on one machine take turns with the lock for microseconds per write; hundreds of them at once would wait on it.
