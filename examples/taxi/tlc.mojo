@@ -28,7 +28,7 @@ from iceberg.nested import filter_tree
 from iceberg.schema import Schema as IcebergSchema
 from objectstore.http import HttpClient
 from parquet import ParquetReader, RecordBatch
-from parquet_full import AllCodecs
+from parquet.codec import AllCodecs
 
 from morca import Month
 from morca.tables import PartitionField, PartitionSpec, Schema, parse_transform

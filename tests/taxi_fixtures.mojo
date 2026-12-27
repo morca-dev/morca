@@ -17,7 +17,7 @@ from iceberg.io import FileIO, join_path
 from iceberg.nested import concat_tree, filter_tree
 from iceberg.write import codec_value
 from parquet import ParquetReader, ParquetWriter, RecordBatch, WriterOptions
-from parquet_full import AllCodecs
+from parquet.codec import AllCodecs
 
 from morca import Month
 from tlc import file_name, month_bounds, pickup_column

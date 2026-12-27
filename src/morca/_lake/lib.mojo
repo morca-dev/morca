@@ -44,7 +44,7 @@ from iceberg.transforms import PartitionSpec
 from iceberg.values import Datum
 from iceberg.write import WriteOptions, _partition_key
 from parquet import ParquetReader, RecordBatch
-from parquet_full import AllCodecs
+from parquet.codec import AllCodecs
 
 from morca._lake.abi import (
     ABI_VERSION,
