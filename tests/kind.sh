@@ -154,6 +154,9 @@ kubectl -n morca rollout status deployment/morca-scheduler --timeout=180s || fai
 morca_cli env MORCA_NOW=2024-02-01T00:00Z morca register --image morca:dev /opt/morca/pipelines/toy \
     || fail "register the toy"
 
+# Not before the UI listens: port-forward exits for good on a refused
+# connection, and every later poll then fails (#582).
+kubectl -n morca rollout status deployment/morca-ui --timeout=180s || fail "the UI"
 free_port port
 kubectl -n morca port-forward svc/morca-ui "$port:8270" > build/kind-forward.log 2>&1 &
 fwd=$!
