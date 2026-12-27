@@ -381,7 +381,7 @@ unloaded: a Rust library with thread-locals must outlive its threads.
   timeline; see below.
 - **Loaded late.** The library is opened when the step runs, never at
   program start: dista forks its workers, and a library that has started
-  threads (tokio) before a fork breaks the child (#135 is the same failure
+  threads (tokio) before a fork breaks the child (#135 was the same failure
   with libcurl). Nothing Rust crosses a fork.
 - **Isolation.** Each run is its own process, so a Rust abort fails only
   that attempt, and the run's retries apply. The usual failure is a caught

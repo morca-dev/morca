@@ -145,7 +145,7 @@ morca needs a small one, not a general client. Go's client-go is generated from 
 - list and watch by label, where a watch is a stream of JSON lines;
 - configuration in-cluster (the service-account token and CA) and from a kubeconfig, for local testing on kind, which authenticates with client certificates.
 
-That's about 1,000–1,500 lines on what magmalake already has: HTTPS with a custom CA through objectstore's libcurl, or flare's TLS, and a JSON library. It goes in a tin of its own, [k8s.mojo](https://github.com/magmalake/k8s.mojo), rather than in morca: dista's planned `dista` command, for operating a cluster, needs the same calls.
+That's about 1,000–1,500 lines on what magmalake already has: HTTPS with a custom CA through objectstore, or flare's TLS, and a JSON library. It goes in a tin of its own, [k8s.mojo](https://github.com/magmalake/k8s.mojo), rather than in morca: dista's planned `dista` command, for operating a cluster, needs the same calls.
 
 Until it exists, phase 5 can be prototyped two ways:
 

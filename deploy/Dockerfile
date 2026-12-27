@@ -47,13 +47,14 @@ RUN mkdir -p /out/bin /out/pipelines \
 RUN for b in /out/bin/* /out/pipelines/*; do [ -x "$b" ] || continue; \
         objcopy --compress-debug-sections=zlib "$b" || exit 1; done
 # What the binaries link, and what they dlopen from $CONDA_PREFIX/lib at run
-# time (libpq for postgres.mojo, flare's shims for morca ui, objectstore's
-# for dista) with what those link: only libraries from the pixi
-# environment, as the system's are in the runtime image already. And
-# llvm-symbolizer, which Mojo's runtime runs to name a crash's frames.
+# time (libpq for postgres.mojo, flare's shims for morca ui) with what those
+# link, OpenSSL among them, which objectstore's TLS loads: only libraries
+# from the pixi environment, as the system's are in the runtime image
+# already. And llvm-symbolizer, which Mojo's runtime runs to name a crash's
+# frames.
 RUN env=/src/morca/.pixi/envs/default && mkdir -p /out/lib /out/libexec \
     && cp -L $env/bin/llvm-symbolizer /out/libexec/ \
-    && loaded=$(ls $env/lib/libpq.so* $env/lib/libflare_*.so $env/lib/libobjectstoremojo.so 2>/dev/null) \
+    && loaded=$(ls $env/lib/libpq.so* $env/lib/libflare_*.so 2>/dev/null) \
     && ldd /out/bin/morca /out/pipelines/* /out/libexec/* $loaded | awk -v e="$env" '$3 ~ "^"e {print $3}' \
         | sort -u | xargs -r cp -L -t /out/lib \
     && cp -L -t /out/lib $loaded

@@ -59,7 +59,7 @@ from parquet import (
     WrittenFile,
 )
 from parquet.arrow import ArrayArena, ArrayData
-from parquet_full import AllCodecs
+from parquet.codec import AllCodecs
 
 from morca._lake.backoff import backoff
 from morca._lake.host import Host

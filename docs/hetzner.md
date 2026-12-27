@@ -1302,8 +1302,8 @@ project. The census's is still `ghcr.io/morca-dev/census`.
 `ghcr.io/morca-dev/morca-runtime:<version>` (`0.24.0`, for linux/arm64 and
 linux/amd64; [`deploy/runtime.Dockerfile`](../deploy/runtime.Dockerfile)):
 morca's own `morca` and `morca_maintain` (the morca-mojo package's,
-[binaries.md](binaries.md)), git, libcurl, the CA bundles where
-libcurl, OpenSSL and flare look for them, llvm-symbolizer, and the
+[binaries.md](binaries.md)), git, the CA bundles where
+OpenSSL and flare look for them, llvm-symbolizer, and the
 `/opt/morca` layout and environment, installed from a committed lock
 (`deploy/runtime/pixi.lock`). It's built on distroless
 (`gcr.io/distroless/cc-debian12`: glibc, libstdc++, CA certificates and

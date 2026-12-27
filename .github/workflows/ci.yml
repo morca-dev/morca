@@ -159,7 +159,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 5984a26a3b9c0926c991f116bcf5da247246fbf6
+          ref: 22265bd9e948ae2811a2c7a4e16171b74c40595c
           path: dista.mojo
       # So does k8s, the scheduler's Kubernetes client.
       - uses: actions/checkout@v4
@@ -461,7 +461,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 5984a26a3b9c0926c991f116bcf5da247246fbf6
+          ref: 22265bd9e948ae2811a2c7a4e16171b74c40595c
           path: dista.mojo
       # Off before setup-pixi restores rattler's git cache: git's
       # background maintenance in a cached repo races its
@@ -579,7 +579,7 @@ jobs:
         with:
           path: morca
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 5984a26a3b9c0926c991f116bcf5da247246fbf6, path: dista.mojo}
+        with: {repository: morca-dev/dista, ref: 22265bd9e948ae2811a2c7a4e16171b74c40595c, path: dista.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: e52a9fbd70112a65573c643e41380aad1eef48a3, path: k8s.mojo}
       - uses: actions/checkout@v4
@@ -587,9 +587,9 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/arrow-mlake.mojo, ref: 7fac0346d5c9cb46c90048ac1098d2d3d6fab0d1, path: arrow-mlake.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/parquet.mojo, ref: 54e92d60a87cd02b23263ede2cfb2b7ed5cbc874, path: parquet.mojo}
+        with: {repository: magmalake/parquet.mojo, ref: 215cc3f3128913577ef6457888e1d7bb590f0d26, path: parquet.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 311b52d4610c6b4bac99e94347a5aecb41f0f8d7, path: iceberg.mojo}
+        with: {repository: magmalake/iceberg.mojo, ref: 18c5918db7e853d57d05da28ddac4044527535ff, path: iceberg.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: d75b7b6b69eea084b1b86239c704f93cc6d13a13, path: threads.mojo}
       - uses: actions/checkout@v4
@@ -605,13 +605,15 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/roaring.mojo, ref: f12b8a370a769d0698240e8d88809d92c14e06f4, path: roaring.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: 9e60a814ec2d7a9b5aebb0b3ffbfc7f663ffdea8, path: objectstore.mojo}
+        with: {repository: magmalake/objectstore.mojo, ref: 7be1316ff4179ae0935314e12ba81185ee181ce5, path: objectstore.mojo}
+      - uses: actions/checkout@v4
+        with: {repository: magmalake/evloop.mojo, ref: 980207c3901d2261c452c37638881ab135efcd7e, path: evloop.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/zstd.mojo, ref: 09214588c2df12562cef99ee1a93c01bbf92ed12, path: zstd.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/lz4.mojo, ref: 937bb9f51f4d61287cba2f1c85c3918f14bedeca, path: lz4.mojo}
+        with: {repository: magmalake/lz4.mojo, ref: 4a6c16a444ffa0b3c77e8b329aa420348caa2d0b, path: lz4.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/brotli.mojo, ref: 8a6e59d4ee4e89847e67aa3e2a0315519dd399ee, path: brotli.mojo}
+        with: {repository: magmalake/brotli.mojo, ref: a53d0f5c53a3ec08d54aa55a230d3ca628ff384a, path: brotli.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/sqlite.mojo, ref: fa7a325f59b93ca3d8c0e1c368f9231f89ffe7c4, path: sqlite.mojo}
       - uses: actions/checkout@v4
@@ -677,7 +679,7 @@ jobs:
           path: morca
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 5984a26a3b9c0926c991f116bcf5da247246fbf6, path: dista.mojo, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 22265bd9e948ae2811a2c7a4e16171b74c40595c, path: dista.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: e52a9fbd70112a65573c643e41380aad1eef48a3, path: k8s.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -685,9 +687,9 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/arrow-mlake.mojo, ref: 7fac0346d5c9cb46c90048ac1098d2d3d6fab0d1, path: arrow-mlake.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/parquet.mojo, ref: 54e92d60a87cd02b23263ede2cfb2b7ed5cbc874, path: parquet.mojo, persist-credentials: false}
+        with: {repository: magmalake/parquet.mojo, ref: 215cc3f3128913577ef6457888e1d7bb590f0d26, path: parquet.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 311b52d4610c6b4bac99e94347a5aecb41f0f8d7, path: iceberg.mojo, persist-credentials: false}
+        with: {repository: magmalake/iceberg.mojo, ref: 18c5918db7e853d57d05da28ddac4044527535ff, path: iceberg.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: d75b7b6b69eea084b1b86239c704f93cc6d13a13, path: threads.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -703,13 +705,15 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/roaring.mojo, ref: f12b8a370a769d0698240e8d88809d92c14e06f4, path: roaring.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/objectstore.mojo, ref: 9e60a814ec2d7a9b5aebb0b3ffbfc7f663ffdea8, path: objectstore.mojo, persist-credentials: false}
+        with: {repository: magmalake/objectstore.mojo, ref: 7be1316ff4179ae0935314e12ba81185ee181ce5, path: objectstore.mojo, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {repository: magmalake/evloop.mojo, ref: 980207c3901d2261c452c37638881ab135efcd7e, path: evloop.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/zstd.mojo, ref: 09214588c2df12562cef99ee1a93c01bbf92ed12, path: zstd.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/lz4.mojo, ref: 937bb9f51f4d61287cba2f1c85c3918f14bedeca, path: lz4.mojo, persist-credentials: false}
+        with: {repository: magmalake/lz4.mojo, ref: 4a6c16a444ffa0b3c77e8b329aa420348caa2d0b, path: lz4.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/brotli.mojo, ref: 8a6e59d4ee4e89847e67aa3e2a0315519dd399ee, path: brotli.mojo, persist-credentials: false}
+        with: {repository: magmalake/brotli.mojo, ref: a53d0f5c53a3ec08d54aa55a230d3ca628ff384a, path: brotli.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/sqlite.mojo, ref: fa7a325f59b93ca3d8c0e1c368f9231f89ffe7c4, path: sqlite.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -753,8 +757,8 @@ jobs:
   # /sys/fs/cgroup, test-pressure and test-sample read /proc, test-kind needs
   # docker), and everything of the data environment (a local warehouse and
   # MinIO, with a dozen sibling checkouts this job doesn't lay out). What
-  # broke there on macOS, forked workers crashing in libcurl's setup (#135),
-  # test-tasks covers: its workers initialise libcurl. The nightly leg's
+  # broke there on macOS, forked workers crashing in the HTTP library's setup
+  # (#135), test-tasks covers: its workers make HTTPS requests. The nightly leg's
   # macos-latest runs the two halves of `test` in full.
   #
   # Also left out, for time: test-versions (5 minutes here), test-hetzner (6,
@@ -780,7 +784,7 @@ jobs:
           clean: false
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 5984a26a3b9c0926c991f116bcf5da247246fbf6, path: dista.mojo, clean: true, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 22265bd9e948ae2811a2c7a4e16171b74c40595c, path: dista.mojo, clean: true, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: e52a9fbd70112a65573c643e41380aad1eef48a3, path: k8s.mojo, clean: true, persist-credentials: false}
 

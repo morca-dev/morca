@@ -46,6 +46,8 @@ missing=$(run --entrypoint sh "$img" -c \
 [ -z "$missing" ] || fail "libraries not found: $missing"
 run --entrypoint sh "$img" -c '[ -s /opt/morca/ssl/cacert.pem ] && [ -s /src/project/.pixi/envs/default/ssl/cacert.pem ] \
     && [ -s /opt/morca/share/pixi.lock ] && [ -d /opt/morca/pipelines ]' || fail "the CA bundles, pixi.lock or the layout"
+# No libcurl: objectstore and git need none.
+[ -z "$(run --entrypoint sh "$img" -c 'ls /opt/morca/lib | grep -e curl -e psl -e icu')" ] || fail "libcurl, libpsl or ICU in the image"
 # On distroless with busybox (#337): sh and the tools morca-stack and these
 # tests run in the containers, util-linux's setpriv, and the base's time
 # zones and CA certificates.
