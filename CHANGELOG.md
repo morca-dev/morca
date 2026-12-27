@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.54.0 - 2026-12-26
+
+- **No libcurl.** S3 and HTTP requests run on objectstore's own transport (evloop and OpenSSL), and the runtime image no longer ships `libcurl.so`; `http_proxy` and the other proxy variables are no longer read (#643).
+- **git in the runtime image has its own libcurl.** Clones and fetches over HTTPS no longer use the pixi environment's libcurl, and the images keep libbrotlienc for brotli-mojo 0.3.0 (#642).
+- **`down.sh` then `up.sh` brings a stack back, from any machine that may run them**: a new server lets in that machine's ssh key as well as the stack's, and gives the database on the kept Volume its own password (deploy tools 0.39.2). (#641)
+
 ## 0.53.2 - 2026-12-25
 
 - **`promote.sh` moves the apps too:** when the dev stack runs one tag for everything, an app production had on a tag of its own now goes to that tag and follows the morca tag from then on; deploy tools 0.39.1. (#638)
