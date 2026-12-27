@@ -12,11 +12,22 @@ cgroup, on a descriptor the parent opened), `setpgid`, `fopen`, `dup2`,
 `_exit`.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_char, c_int, CStringSpan
 from std.memory import stack_allocation
 from std.os import getenv, remove
 from std.sys.info import CompilationTarget
 from std.time import perf_counter_ns, sleep
+
+
+def _span[o: ImmOrigin, //](ref[o] c: List[UInt8]) -> CStringSpan[o]:
+    """`c`, from `_cstr`, as the argument of a C call: a `String`'s own
+    `as_c_string_span` may allocate, which a forked child mustn't."""
+    return CStringSpan(
+        unsafe_from_ptr=c.unsafe_ptr()
+        .unsafe_bitcast[c_char]()
+        .unsafe_origin_cast[o]()
+    )
 
 
 def _cstr(s: String) -> List[UInt8]:
@@ -70,64 +81,50 @@ def spawn(
     var oom_path = _cstr("/proc/self/oom_score_adj")
     var oom_value = _cstr("1000")
     var oom_mode = _cstr("w")
-    var procs = Int(0)
+    var procs: libc.FilePtr = None
     var procs_fd = c_int(-1)
     var zero = _cstr("0")
     if cgroup:
         var path = _cstr(String(cgroup, "/cgroup.procs"))
         # "e": O_CLOEXEC, so the run doesn't inherit it.
         var we = _cstr("we")
-        procs = external_call["fopen", Int](path.unsafe_ptr(), we.unsafe_ptr())
-        if procs == 0:
+        procs = libc.fopen(_span(path), _span(we))
+        if not procs:
             raise Error("spawn: can't open ", cgroup, "/cgroup.procs")
-        procs_fd = external_call["fileno", c_int](procs)
-    var pid = external_call["fork", c_int]()
+        procs_fd = libc.fileno(procs)
+    var pid = libc.fork()
     if pid < 0:
-        if procs != 0:
-            _ = external_call["fclose", c_int](procs)
+        if procs:
+            _ = libc.fclose(procs)
         raise Error("spawn: fork failed")
     if pid == 0:
         if procs_fd >= 0:
             # 0 is the writer: this process, into the run's cgroup.
-            _ = external_call["write", Int](procs_fd, zero.unsafe_ptr(), Int(1))
+            _ = libc.write(procs_fd, zero.unsafe_ptr(), 1)
         if group:
-            _ = external_call["setpgid", c_int](c_int(0), c_int(0))
+            _ = libc.setpgid(c_int(0), c_int(0))
         if log:
-            var f = external_call["fopen", Int](
-                log_c.unsafe_ptr(), mode.unsafe_ptr()
-            )
-            if f != 0:
-                var fd = external_call["fileno", c_int](f)
-                _ = external_call["dup2", c_int](fd, c_int(1))
-                _ = external_call["dup2", c_int](fd, c_int(2))
+            var f = libc.fopen(_span(log_c), _span(mode))
+            if f:
+                var fd = libc.fileno(f)
+                _ = libc.dup2(fd, c_int(1))
+                _ = libc.dup2(fd, c_int(2))
         for k in range(len(names)):
-            _ = external_call["setenv", c_int](
-                names[k].unsafe_ptr(), values[k].unsafe_ptr(), c_int(1)
-            )
+            _ = libc.setenv(_span(names[k]), _span(values[k]), c_int(1))
         if nice > 0:
             # PRIO_PROCESS (0) of this process (0).
-            _ = external_call["setpriority", c_int](
-                c_int(0), c_int(0), c_int(nice)
-            )
+            _ = libc.setpriority(0, 0, c_int(nice))
         comptime if CompilationTarget.is_linux():
             if first_to_go:
-                # Raising one's own score needs no privilege. stdio, as
-                # for the log: `open` is declared elsewhere with another
-                # signature.
-                var f = external_call["fopen", Int](
-                    oom_path.unsafe_ptr(), oom_mode.unsafe_ptr()
-                )
-                if f != 0:
-                    _ = external_call["fwrite", Int](
-                        oom_value.unsafe_ptr(), Int(1), Int(4), f
-                    )
-                    _ = external_call["fclose", c_int](f)
-        _ = external_call["execv", c_int](
-            args[0].unsafe_ptr(), ptrs.unsafe_ptr()
-        )
-        external_call["_exit", NoneType](c_int(127))
-    if procs != 0:
-        _ = external_call["fclose", c_int](procs)
+                # Raising one's own score needs no privilege.
+                var f = libc.fopen(_span(oom_path), _span(oom_mode))
+                if f:
+                    _ = libc.fwrite(oom_value.unsafe_ptr(), 1, 4, f)
+                    _ = libc.fclose(f)
+        _ = libc.execv(_span(args[0]), ptrs.unsafe_ptr())
+        libc._exit(c_int(127))
+    if procs:
+        _ = libc.fclose(procs)
     _ = zero^
     _ = args^
     _ = ptrs^
@@ -164,9 +161,7 @@ def reap() -> List[Reaped]:
     while True:
         status[] = 0
         # WNOHANG is 1 on macOS and Linux.
-        var pid = external_call["wait4", c_int](
-            c_int(-1), status, c_int(1), ru.unsafe_ptr()
-        )
+        var pid = libc.wait4(c_int(-1), status, c_int(1), ru.unsafe_ptr())
         if pid <= 0:
             break
         out.append(
@@ -254,7 +249,7 @@ struct Capture(Copyable, Movable):
         var path = String(
             getenv("TMPDIR", "/tmp").rstrip("/"),
             "/morca-out-",
-            external_call["getpid", c_int](),
+            libc.getpid(),
             "-",
             t,
         )
@@ -267,30 +262,22 @@ struct Capture(Copyable, Movable):
         ptrs.append(0)
         var path_c = _cstr(path)
         var mode = _cstr("w")
-        var pid = external_call["fork", c_int]()
+        var pid = libc.fork()
         if pid < 0:
             raise Error("capture: fork failed for ", what)
         if pid == 0:
-            _ = external_call["setpgid", c_int](c_int(0), c_int(0))
+            _ = libc.setpgid(c_int(0), c_int(0))
             if nice > 0:
-                _ = external_call["setpriority", c_int](
-                    c_int(0), c_int(0), c_int(nice)
-                )
+                _ = libc.setpriority(0, 0, c_int(nice))
             for k in range(len(names)):
-                _ = external_call["setenv", c_int](
-                    names[k].unsafe_ptr(), values[k].unsafe_ptr(), c_int(1)
-                )
-            var f = external_call["fopen", Int](
-                path_c.unsafe_ptr(), mode.unsafe_ptr()
-            )
-            if f == 0:
-                external_call["_exit", NoneType](c_int(126))
-            var fd = external_call["fileno", c_int](f)
-            _ = external_call["dup2", c_int](fd, c_int(1))
-            _ = external_call["execvp", c_int](
-                args[0].unsafe_ptr(), ptrs.unsafe_ptr()
-            )
-            external_call["_exit", NoneType](c_int(127))
+                _ = libc.setenv(_span(names[k]), _span(values[k]), c_int(1))
+            var f = libc.fopen(_span(path_c), _span(mode))
+            if not f:
+                libc._exit(c_int(126))
+            var fd = libc.fileno(f)
+            _ = libc.dup2(fd, c_int(1))
+            _ = libc.execvp(_span(args[0]), ptrs.unsafe_ptr())
+            libc._exit(c_int(127))
         _ = args^
         _ = ptrs^
         _ = names^
@@ -308,9 +295,7 @@ struct Capture(Copyable, Movable):
             return True
         var status = stack_allocation[1, c_int]()
         status[] = 0
-        var got = external_call["waitpid", c_int](
-            c_int(self.pid), status, c_int(1)
-        )
+        var got = libc.waitpid(c_int(self.pid), status, c_int(1))
         if got == c_int(self.pid):
             self.code = _code(Int(status[]))
         elif got < 0:
@@ -319,8 +304,8 @@ struct Capture(Copyable, Movable):
 
     def kill(mut self):
         """Kills it and what it started, and forgets its output."""
-        _ = external_call["kill", c_int](c_int(-self.pid), c_int(9))
-        _ = external_call["kill", c_int](c_int(self.pid), c_int(9))
+        _ = libc.kill(c_int(-self.pid), c_int(9))
+        _ = libc.kill(c_int(self.pid), c_int(9))
         self._remove()
 
     def so_far(self) -> String:
@@ -370,7 +355,7 @@ def capture(
         if timeout > 0 and c.seconds() > timeout:
             c.kill()
             var status = stack_allocation[1, c_int]()
-            _ = external_call["waitpid", c_int](c_int(c.pid), status, c_int(0))
+            _ = libc.waitpid(c_int(c.pid), status, c_int(0))
             raise c.timed_out(timeout)
         sleep(0.005)
     return (c.code, c.output())

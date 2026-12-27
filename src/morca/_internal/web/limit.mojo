@@ -29,7 +29,7 @@ The counts live in one table, behind a mutex, that every worker thread
 shares; minutes that have ended are dropped from it as it grows.
 """
 
-from std.ffi import external_call
+import libc
 from std.memory.alloc import unsafe_alloc
 from std.os import getenv
 
@@ -47,7 +47,7 @@ comptime _PRUNE_AT = 4096
 
 
 def _now() -> Int:
-    return Int(external_call["time", Int64](Int(0)))
+    return Int(Int64(libc.time()))
 
 
 def _env_count(name: StringSpan, dflt: Int) -> Int:

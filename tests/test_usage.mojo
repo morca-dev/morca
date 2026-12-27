@@ -2,7 +2,7 @@
 attempts, the meter over the worker API, and the reading of /proc it is
 fed from."""
 
-from std.ffi import c_int, external_call
+import libc
 from std.sys.info import CompilationTarget
 from std.testing import (
     TestSuite,
@@ -203,7 +203,7 @@ def test_parse_pid_usage() raises:
 
 
 def test_tree_usage() raises:
-    var me = Int(external_call["getpid", c_int]())
+    var me = Int(libc.getpid())
     var got = tree_usage([me, 999999999])
     comptime if CompilationTarget.is_linux():
         assert_true(me in got)

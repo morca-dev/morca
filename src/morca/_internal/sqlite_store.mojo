@@ -31,7 +31,7 @@ systems, so two machines must not share one.
 loss, not only a killed process, keeps every recorded attempt.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 
 from sqlite import Database
@@ -114,7 +114,7 @@ struct SqliteBeat(Beater):
         var why = self.stop()
         if why:
             print("run", self.run, why, flush=True)
-            external_call["_exit", NoneType](Int32(1))
+            libc._exit(Int32(1))
 
     def stop(mut self) raises -> String:
         """The watchdog (`morca._internal.heartbeat`), as `PgBeat`'s: ends

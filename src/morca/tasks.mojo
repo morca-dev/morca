@@ -35,7 +35,8 @@ for minutes, and dista connects without a timeout. A fresh try each second
 gets a fresh entry.
 """
 
-from std.ffi import c_int, c_uint, external_call
+import libc
+from std.ffi import c_int, c_uint
 from std.memory import stack_allocation
 from std.os import getenv
 from std.sys.info import platform_map
@@ -61,39 +62,25 @@ comptime _SO_ERROR: c_int = c_int(_pm["SO_ERROR", linux=4, macos=0x1007]())
 
 def _accepts(host: String, port: Int) raises -> Bool:
     """Whether `host`:`port` accepts a TCP connection within a second."""
-    var fd = external_call["socket", c_int](AF_INET, SOCK_STREAM, c_int(0))
+    var fd = libc.socket(AF_INET, SOCK_STREAM, c_int(0))
     if fd < 0:
         return False
     var ok = False
     try:
-        # fcntl is variadic, which Apple's arm64 ABI passes on the stack:
-        # declared as dista declares it, or the flag isn't set there.
-        _ = external_call["fcntl", c_int, num_fixed_args=2](
-            fd, _F_SETFL, _O_NONBLOCK
-        )
+        _ = libc.fcntl(fd, _F_SETFL, _O_NONBLOCK)
         var addr = _sockaddr(resolve_ipv4(host), port)
-        if (
-            # dista's and flare's argument types: one program can't
-            # declare a libc function twice with different ones.
-            external_call["connect", Int32](
-                fd, Int(addr.unsafe_ptr()), Int32(SOCKADDR_IN_SIZE)
-            )
-            == 0
-        ):
+        if libc.connect(fd, addr.unsafe_ptr(), SOCKADDR_IN_SIZE) == 0:
             ok = True
         elif poll([fd], [POLLOUT], 1000)[0] != 0:
             var err = stack_allocation[1, c_int]()
             err[] = -1
             var size = stack_allocation[1, c_uint]()
             size[] = 4
-            _ = external_call["getsockopt", Int32](
-                fd, SOL_SOCKET, _SO_ERROR, Int(err), Int(size)
-            )
+            _ = libc.getsockopt(fd, SOL_SOCKET, _SO_ERROR, err, size)
             ok = err[] == 0
-        _ = addr[0]  # addr stays alive until connect has returned
     except:
         pass
-    _ = external_call["close", c_int](fd)
+    _ = libc.close(fd)
     return ok
 
 

@@ -39,7 +39,8 @@ service and removes what `host-<pool>.json` lists; the token stays live on
 the server until `morca host remove`.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_uint
 from std.os import getenv, makedirs, remove
 from std.os.path import exists
 from std.sys import argv
@@ -562,14 +563,6 @@ def _binary() raises -> String:
     return a
 
 
-def _cstr(s: String) -> List[UInt8]:
-    var b = List[UInt8](capacity=s.byte_length() + 1)
-    for c in s.as_bytes():
-        b.append(c)
-    b.append(0)
-    return b^
-
-
 def _dir_of(path: String) -> String:
     var i = path.rfind("/").or_else(-1)
     return String(path[byte=:i]) if i > 0 else String("/")
@@ -579,14 +572,14 @@ def write_file(path: String, text: String, mode: Int) raises:
     """Writes `text` to `path`, made with no access for others, then
     `mode`."""
     makedirs(_dir_of(path), exist_ok=True)
-    var old = external_call["umask", c_int](c_int(0o077))
+    var old = libc.umask(c_uint(0o077))
     try:
         with open(path, "w") as f:
             f.write(text)
     finally:
-        _ = external_call["umask", c_int](old)
-    var c = _cstr(path)
-    if external_call["chmod", c_int](c.unsafe_ptr(), c_int(mode)) != 0:
+        _ = libc.umask(old)
+    var c = path
+    if libc.chmod(c.as_c_string_span(), c_uint(mode)) != 0:
         raise Error("morca: can't chmod ", path)
 
 

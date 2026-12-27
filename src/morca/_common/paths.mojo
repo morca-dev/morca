@@ -1,6 +1,6 @@
 """Paths made absolute, for the command line and for where datasets are."""
 
-from std.ffi import external_call
+import libc
 
 
 def absolute(path: String) raises -> String:
@@ -8,8 +8,8 @@ def absolute(path: String) raises -> String:
     if path.startswith("/"):
         return path
     var buf = List[UInt8](length=4096, fill=0)
-    var r = external_call["getcwd", Int](buf.unsafe_ptr(), Int(4096))
-    if r == 0:
+    var r = libc.getcwd(buf.unsafe_ptr(), 4096)
+    if not r:
         raise Error("absolute: getcwd failed")
     var n = 0
     while buf[n] != 0:

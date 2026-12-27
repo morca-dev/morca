@@ -42,7 +42,7 @@ Files go to `build/morca-aws/`. `--stack` (default `orca`, the name of the stack
 """
 
 from std.base64 import b64encode
-from std.ffi import c_int, external_call
+import libc
 from std.os import getenv
 from std.os.path import exists
 from std.time import sleep
@@ -133,9 +133,8 @@ def env_problem(kv: String) -> String:
 
 def _system(cmd: String) raises -> Int:
     """Runs `cmd` through the shell, its output to ours; its exit code."""
-    var c = List[UInt8](cmd.as_bytes())
-    c.append(0)
-    var s = Int(external_call["system", c_int](c.unsafe_ptr()))
+    var c = cmd
+    var s = Int(libc.system(c.as_c_string_span()))
     if s < 0:
         raise Error("morca aws: can't run ", cmd)
     return (s >> 8) & 0xFF if s & 0x7F == 0 else 128 + (s & 0x7F)

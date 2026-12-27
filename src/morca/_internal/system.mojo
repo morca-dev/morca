@@ -27,7 +27,7 @@ A page view reads only those two tables: no file, no bucket. The gauges on
 minutes, since a gauge that stays at its last value is worse than none.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv, listdir, makedirs, remove
 from std.os.path import exists
 from std.time import perf_counter_ns
@@ -318,7 +318,7 @@ def _archive(
 
 def external_time() -> Int:
     """Unix time now."""
-    return Int(external_call["time", Int64](Int(0)))
+    return Int(Int64(libc.time()))
 
 
 def _expire_local() raises:

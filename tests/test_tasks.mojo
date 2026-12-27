@@ -1,5 +1,6 @@
 """Dista inside steps: one runtime per run, reached through `Ctx.runtime`."""
 
+import libc
 from evloop.tls import TlsConnector
 from objectstore.http import HttpClient, RetryPolicy
 
@@ -24,9 +25,8 @@ def square(x: Int) -> Int:
 
 def worker_of(x: Int) raises -> String:
     """Which process ran it."""
-    from std.ffi import external_call
 
-    return String(external_call["getpid", Int32]())
+    return String(libc.getpid())
 
 
 def https_in_worker(x: Int) raises -> Int:

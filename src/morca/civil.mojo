@@ -6,7 +6,7 @@ epoch; a *local* time is the same count read on a wall clock, as if the zone
 were UTC, which is what cron matches against.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 
 from morca.month import days_in
@@ -134,4 +134,4 @@ def now() raises -> Int64:
     var fixed = getenv("MORCA_NOW")
     if fixed:
         return parse_time(fixed)
-    return external_call["time", Int64](Int(0))
+    return Int64(libc.time())

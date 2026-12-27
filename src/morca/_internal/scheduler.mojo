@@ -146,10 +146,8 @@ grant, an out-of-memory kill that fails its attempts saying so, and a retry
 that asks for more.
 """
 
-from std.ffi import (
-    c_int,
-    external_call,
-)
+import libc
+from std.ffi import c_int
 from std.os import getenv
 from std.os.path import exists
 from std.time import (
@@ -608,8 +606,8 @@ struct Scheduler(Movable):
             return
         for e in self._spawned.items():
             if e.key in self._control:
-                _ = external_call["kill", c_int](c_int(-e.key), c_int(9))
-            _ = external_call["kill", c_int](c_int(e.key), c_int(9))
+                _ = libc.kill(c_int(-e.key), c_int(9))
+            _ = libc.kill(c_int(e.key), c_int(9))
             print(
                 "killed pid",
                 e.key,
@@ -637,8 +635,8 @@ struct Scheduler(Movable):
             return
         for e in self._spawned.items():
             if e.key in self._control:
-                _ = external_call["kill", c_int](c_int(-e.key), c_int(9))
-            _ = external_call["kill", c_int](c_int(e.key), c_int(9))
+                _ = libc.kill(c_int(-e.key), c_int(9))
+            _ = libc.kill(c_int(e.key), c_int(9))
             print("killed pid", e.key, "of run", e.value[0], "(stopped)")
         end_instance(self.db, self.instance)
         print("morca: scheduler instance", self.instance, "stopped")
@@ -652,8 +650,8 @@ struct Scheduler(Movable):
         for pid in self._held.due(self._contained, held_s):
             self._stalled[pid] = True
             if pid in self._control:
-                _ = external_call["kill", c_int](c_int(-pid), c_int(9))
-            _ = external_call["kill", c_int](c_int(pid), c_int(9))
+                _ = libc.kill(c_int(-pid), c_int(9))
+            _ = libc.kill(c_int(pid), c_int(9))
             try:
                 ref c = self._contained[pid]
                 print(
@@ -708,8 +706,8 @@ struct Scheduler(Movable):
                     pass
             if pid in self._control:
                 # Its own process group: its forked workers too.
-                _ = external_call["kill", c_int](c_int(-pid), c_int(9))
-            _ = external_call["kill", c_int](c_int(pid), c_int(9))
+                _ = libc.kill(c_int(-pid), c_int(9))
+            _ = libc.kill(c_int(pid), c_int(9))
             if pid in self._wedged:
                 continue  # killed already, not reaped yet
             self._wedged[pid] = True
@@ -1118,8 +1116,8 @@ struct Scheduler(Movable):
                 self.limits.memory_mb,
                 " MB a run (MORCA_CONTROL_MEMORY_MB)",
             )
-            _ = external_call["kill", c_int](c_int(-pid), c_int(9))
-            _ = external_call["kill", c_int](c_int(pid), c_int(9))
+            _ = libc.kill(c_int(-pid), c_int(9))
+            _ = libc.kill(c_int(pid), c_int(9))
             print("run", c.run, "pid", pid, c.over)
             self._control[pid] = c^
 

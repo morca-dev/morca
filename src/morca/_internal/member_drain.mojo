@@ -20,7 +20,7 @@ the scheduler says.
   bound is killed (`overdue`).
 """
 
-from std.ffi import external_call
+import libc
 from std.memory import stack_allocation
 from std.os import listdir
 from std.sys.info import CompilationTarget
@@ -56,12 +56,9 @@ def _hex(s: String) -> Int:
 def _socket_inode(path: String) -> Int:
     """The inode of the socket the fd link `path` is (`socket:[123]`); -1
     if it's no socket."""
-    var p = List[UInt8](capacity=path.byte_length() + 1)
-    for b in path.as_bytes():
-        p.append(b)
-    p.append(0)
+    var p = path
     var buf = stack_allocation[128, UInt8]()
-    var n = external_call["readlink", Int](p.unsafe_ptr(), buf, 127)
+    var n = libc.readlink(p.as_c_string_span(), buf, 127)
     comptime PREFIX = "socket:["
     if n <= PREFIX.byte_length():
         return -1

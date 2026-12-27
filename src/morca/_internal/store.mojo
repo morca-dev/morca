@@ -13,7 +13,7 @@ Both backends' SQL is in `morca._internal.db` (`morca._internal.db.runs`, `morca
 `morca._internal.db.sqlite_runs`), as is the scheduler's and the UI's.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 from std.time import perf_counter_ns, sleep
 
@@ -192,12 +192,12 @@ struct Backoff(Movable):
 def process_owner() -> String:
     """`host:pid`, naming this process as a run's owner."""
     var buf = List[UInt8](length=256, fill=0)
-    _ = external_call["gethostname", Int32](buf.unsafe_ptr(), Int(255))
+    _ = libc.gethostname(buf.unsafe_ptr(), 255)
     var n = 0
     while n < 255 and buf[n] != 0:
         n += 1
     var host = String(from_utf8_lossy=Span(buf)[:n])
-    return String(host, ":", external_call["getpid", Int32]())
+    return String(host, ":", libc.getpid())
 
 
 @fieldwise_init

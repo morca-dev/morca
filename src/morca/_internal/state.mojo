@@ -21,7 +21,7 @@ error on both. A process killed in between leaves an attempt `running`,
 which `interrupt` marks failed when the run is resumed.
 """
 
-from std.ffi import external_call
+import libc
 from std.os import getenv
 from std.sys import stderr
 
@@ -362,7 +362,7 @@ struct PgBeat(Beater):
         )
         if why:
             print("run", self.run, why, flush=True)
-            external_call["_exit", NoneType](Int32(1))
+            libc._exit(Int32(1))
         # Whether a newer version leads, for `morca.outdated()` (#397). Not
         # knowing leaves the last answer; it never stops the beat.
         try:

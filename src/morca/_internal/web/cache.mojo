@@ -19,7 +19,7 @@ This is the UI's own; `morca_maintain data` keeps manifests on disk
 (`MORCA_DATA_CACHE`, `MORCA_DATA_CACHE_MB`) apart from it.
 """
 
-from std.ffi import external_call
+import libc
 from std.memory.alloc import unsafe_alloc
 from std.os import getenv
 
@@ -42,7 +42,7 @@ comptime _KEPT_HEADERS = [
 
 
 def _now() -> Int:
-    return Int(external_call["time", Int64](Int(0)))
+    return Int(Int64(libc.time()))
 
 
 def cache_bytes() -> Int:

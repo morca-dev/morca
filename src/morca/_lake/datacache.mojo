@@ -29,7 +29,8 @@ read that fails on what the cache gave it is read again without it
 (`morca._lake.dataread`), the files it used removed.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_size_t
 from std.os import getenv, listdir, makedirs, remove, stat
 from std.os.path import exists
 from std.sys import CompilationTarget
@@ -100,10 +101,7 @@ def free_space(dir: String) -> Tuple[Int, Int]:
     32-bit (at 16 and 24); `f_frsize` is at 8 on both."""
     var buf = List[UInt8](length=256, fill=0)
     var p = dir
-    if (
-        external_call["statvfs", c_int](p.as_c_string_span(), buf.unsafe_ptr())
-        != 0
-    ):
+    if libc.statvfs(p.as_c_string_span(), buf.unsafe_ptr()) != 0:
         return (-1, -1)
     var b = Span(buf)
     var frsize = Int(_read_le(b, 8, 8))
@@ -124,21 +122,21 @@ def write_file(path: String, data: Span[UInt8, _]) -> Bool:
     False, not an abort as in Mojo's file writes; then checks the file
     holds all of it."""
     var p = path
-    var fd = external_call["creat", c_int](p.as_c_string_span(), c_int(0o644))
+    var fd = libc.creat(p.as_c_string_span(), 0o644)
     if fd < 0:
         return False
     var done = 0
     var ok = True
     var ptr = data.unsafe_ptr()
     while done < len(data):
-        var n = external_call["write", Int](
-            fd, ptr.unsafe_offset(done), len(data) - done
+        var n = libc.write(
+            fd, ptr.unsafe_offset(done), c_size_t(len(data) - done)
         )
         if n <= 0:
             ok = False
             break
         done += n
-    if external_call["close", c_int](fd) != 0:
+    if libc.close(fd) != 0:
         ok = False
     if not ok:
         return False
@@ -287,7 +285,7 @@ struct DataCache(Movable):
         if self.short(len(data) + _TRAILER)[0]:
             return
         var p = self._path(key)
-        var tmp = String(p, ".", Int(external_call["getpid", c_int]()), ".tmp")
+        var tmp = String(p, ".", Int(libc.getpid()), ".tmp")
         var file = List[UInt8](capacity=len(data) + _TRAILER)
         file.extend(data)
         file.extend(Span(_trailer(data)))
@@ -296,10 +294,7 @@ struct DataCache(Movable):
         except:
             return
         if not write_file(tmp, Span(file)) or (
-            external_call["rename", c_int](
-                tmp.as_c_string_span(), p.as_c_string_span()
-            )
-            != 0
+            libc.rename(tmp.as_c_string_span(), p.as_c_string_span()) != 0
         ):
             try:
                 remove(tmp)
@@ -360,4 +355,4 @@ def _touch(path: String):
     """Marks `path` used now, for `prune`: utimes with no times sets them
     to now."""
     var p = path
-    _ = external_call["utimes", c_int](p.as_c_string_span(), Int(0))
+    _ = libc.utimes(p.as_c_string_span())

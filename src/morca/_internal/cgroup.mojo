@@ -62,7 +62,8 @@ control-placed runs, the sampled `MORCA_CONTROL_MEMORY_MB` cap. docs/hetzner.md 
 the Hetzner deploy needs.
 """
 
-from std.ffi import c_int, external_call
+import libc
+from std.ffi import c_int, c_size_t
 from std.os import getenv, listdir, mkdir, rmdir
 from std.os.path import exists, isdir
 from std.sys.info import CompilationTarget
@@ -326,37 +327,21 @@ def swap_note(pct: Int, proc_swaps: String, zswap: String) -> String:
     return t^
 
 
-def _cstr(s: String) -> List[UInt8]:
-    var b = List[UInt8](capacity=s.byte_length() + 1)
-    for c in s.as_bytes():
-        b.append(c)
-    b.append(0)
-    return b^
-
-
 def put(path: String, text: String) -> Bool:
-    """Writes `text` to a cgroup file at once; whether the kernel took it
-    (stdio, as `morca._internal.proc`: `open` is declared elsewhere with another
-    signature)."""
-    var p = _cstr(path)
-    var mode = _cstr("w")
-    var f = external_call["fopen", Int](p.unsafe_ptr(), mode.unsafe_ptr())
-    if f == 0:
+    """Writes `text` to a cgroup file at once; whether the kernel took it."""
+    var p = path
+    var mode = String("w")
+    var f = libc.fopen(p.as_c_string_span(), mode.as_c_string_span())
+    if not f:
         return False
-    var b = _cstr(text)
-    var n = external_call["fwrite", Int](
-        b.unsafe_ptr(), Int(1), text.byte_length(), f
-    )
-    var flushed = external_call["fflush", c_int](f)
-    var closed = external_call["fclose", c_int](f)
-    _ = p^
-    _ = mode^
-    _ = b^
-    return n == text.byte_length() and flushed == 0 and closed == 0
+    var n = libc.fwrite(text.unsafe_ptr(), 1, c_size_t(text.byte_length()), f)
+    var flushed = libc.fflush(f)
+    var closed = libc.fclose(f)
+    return Int(n) == text.byte_length() and flushed == 0 and closed == 0
 
 
 def _alive(pid: Int) -> Bool:
-    return external_call["kill", c_int](c_int(pid), c_int(0)) == 0
+    return libc.kill(c_int(pid), c_int(0)) == 0
 
 
 # ── the knobs ────────────────────────────────────────────────────────────────
@@ -647,7 +632,7 @@ struct Cgroups(Copyable, Movable):
                         " to morca",
                     )
                 )
-            var me = Int(external_call["getpid", c_int]())
+            var me = Int(libc.getpid())
             for p in _read(String(base, "/cgroup.procs")).split():
                 var pid = String(p)
                 # One that has exited since is no matter.
@@ -677,7 +662,7 @@ struct Cgroups(Copyable, Movable):
         var probe = String(
             base,
             "/",
-            run_name(0, 0, Int(external_call["getpid", c_int]())),
+            run_name(0, 0, Int(libc.getpid())),
         )
         try:
             if not isdir(probe):
@@ -714,7 +699,7 @@ struct Cgroups(Copyable, Movable):
         var path = String(
             self.base,
             "/",
-            run_name(run, start, Int(external_call["getpid", c_int]())),
+            run_name(run, start, Int(libc.getpid())),
         )
         if not isdir(path):
             mkdir(path)
@@ -791,7 +776,7 @@ struct Cgroups(Copyable, Movable):
         var out = List[String]()
         if not self.on():
             return out^
-        var me = Int(external_call["getpid", c_int]())
+        var me = Int(libc.getpid())
         try:
             for name in listdir(self.base):
                 var owner = owner_of(name)
