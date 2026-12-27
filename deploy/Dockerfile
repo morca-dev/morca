@@ -22,8 +22,8 @@
 # pixi's -bookworm image, not its default (Ubuntu): the build stage then
 # installs from Debian's mirrors, the same release as the runtime stage.
 FROM ghcr.io/prefix-dev/pixi:0.78.0-bookworm AS build
-ARG DISTA_REV=d1452072a1f5b924b9479c42b0bccf772e68051c
-ARG K8S_REV=23d91c4989afa0f09c99e05ec85cd18cd7381ca7
+ARG DISTA_REV=270d7e6ee5ab70deec09eaa5b17168a5f86d8d08
+ARG K8S_REV=2b61461fba23f89183353e31106e7da0906b13ac
 ARG PIPELINES="examples/toy.mojo examples/fanout.mojo"
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
