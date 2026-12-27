@@ -1,0 +1,1 @@
+- **SQLite through [ehsanmok/sqlite](https://github.com/ehsanmok/sqlite)**, not our fork of it: a project that pins `sqlite-mojo`, or conda-forge's `sqlite` for the `sqlite3` command, beside morca has to drop it (#648).
