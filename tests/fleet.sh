@@ -161,10 +161,12 @@ echo "$api" | jq -e '(.hosts[] | select(.id == "i-w1")) | .state == "running" an
 echo "$api" | jq -e '[.hosts[] | {(.id): .state}] | add | .["i-w2"] == "draining" and .["i-w3"] == "starting" and .control == "control" and .["i-head"] == "running"' > /dev/null \
     || fail "the states: $(echo "$api" | jq -c '[.hosts[] | [.id, .state]]')"
 echo "$api" | jq -e '.hosts[] | select(.id == "i-w3") | .sampled == false' > /dev/null || fail "a host with no samples"
+# The samples and the heartbeat are seconds old: just after the hour they are
+# all in the hour before, so those look at the last two.
 echo "$api" | jq -e '.charts | .hours == 24 and (.labels_utc | length) == 24 and (.hosts.heads | length) == 24 and (.runs.started | add) == 2
-    and (.hosts.heads[-1] == 1) and (.hosts.workers[-1] == 3) and (.hosts.control[-1] == 1)
-    and (.hosts["self-hosted"][-1] == 1) and (.hosts["self-hosted"][0] == 0)
-    and (.cpu["vCPUs busy"][-1] > 0) and (.network["in (MB/s)"][-1] > 0)' > /dev/null \
+    and (.hosts.heads[-1] == 1) and (.hosts.workers[-1] == 3) and (.hosts.control[-2:] | max == 1)
+    and (.hosts["self-hosted"][-2:] | max == 1) and (.hosts["self-hosted"][0] == 0)
+    and (.cpu["vCPUs busy"][-2:] | max > 0) and (.network["in (MB/s)"][-2:] | max > 0)' > /dev/null \
     || fail "the charts: $(echo "$api" | jq -c '.charts' | cut -c1-600)"
 curl -fsS "$base/api/fleet?range=7d" | jq -e '.charts.hours == 168 and (.charts.labels_utc | length) == 168' > /dev/null || fail "?range=7d"
 echo "ok   /api/fleet"
