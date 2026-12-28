@@ -159,7 +159,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 270d7e6ee5ab70deec09eaa5b17168a5f86d8d08
+          ref: 33aed1f0b924b92ec9af1cf1c9005803c444e45f
           path: dista.mojo
       # So does k8s, the scheduler's Kubernetes client.
       - uses: actions/checkout@v4
@@ -461,7 +461,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: morca-dev/dista
-          ref: 270d7e6ee5ab70deec09eaa5b17168a5f86d8d08
+          ref: 33aed1f0b924b92ec9af1cf1c9005803c444e45f
           path: dista.mojo
       # Off before setup-pixi restores rattler's git cache: git's
       # background maintenance in a cached repo races its
@@ -579,7 +579,7 @@ jobs:
         with:
           path: morca
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 270d7e6ee5ab70deec09eaa5b17168a5f86d8d08, path: dista.mojo}
+        with: {repository: morca-dev/dista, ref: 33aed1f0b924b92ec9af1cf1c9005803c444e45f, path: dista.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: 2b61461fba23f89183353e31106e7da0906b13ac, path: k8s.mojo}
       - uses: actions/checkout@v4
@@ -589,7 +589,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/parquet.mojo, ref: 64f182032873b7caf069bec5a9fdc64041ac1489, path: parquet.mojo}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 5929d0b6b988e4768fbe4b62bca11124923181e0, path: iceberg.mojo}
+        with: {repository: magmalake/iceberg.mojo, ref: a929dce843f53722c9c7366391d767927400b822, path: iceberg.mojo}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: e74bff7fef4929770a0bcc59cb781c7fe65f64aa, path: threads.mojo}
       - uses: actions/checkout@v4
@@ -677,7 +677,7 @@ jobs:
           path: morca
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 270d7e6ee5ab70deec09eaa5b17168a5f86d8d08, path: dista.mojo, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 33aed1f0b924b92ec9af1cf1c9005803c444e45f, path: dista.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: 2b61461fba23f89183353e31106e7da0906b13ac, path: k8s.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -687,7 +687,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: magmalake/parquet.mojo, ref: 64f182032873b7caf069bec5a9fdc64041ac1489, path: parquet.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
-        with: {repository: magmalake/iceberg.mojo, ref: 5929d0b6b988e4768fbe4b62bca11124923181e0, path: iceberg.mojo, persist-credentials: false}
+        with: {repository: magmalake/iceberg.mojo, ref: a929dce843f53722c9c7366391d767927400b822, path: iceberg.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/threads.mojo, ref: e74bff7fef4929770a0bcc59cb781c7fe65f64aa, path: threads.mojo, persist-credentials: false}
       - uses: actions/checkout@v4
@@ -780,7 +780,7 @@ jobs:
           clean: false
           persist-credentials: false
       - uses: actions/checkout@v4
-        with: {repository: morca-dev/dista, ref: 270d7e6ee5ab70deec09eaa5b17168a5f86d8d08, path: dista.mojo, clean: true, persist-credentials: false}
+        with: {repository: morca-dev/dista, ref: 33aed1f0b924b92ec9af1cf1c9005803c444e45f, path: dista.mojo, clean: true, persist-credentials: false}
       - uses: actions/checkout@v4
         with: {repository: magmalake/k8s.mojo, ref: 2b61461fba23f89183353e31106e7da0906b13ac, path: k8s.mojo, clean: true, persist-credentials: false}
 

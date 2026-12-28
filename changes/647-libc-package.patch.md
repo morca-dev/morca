@@ -1,1 +1,0 @@
-- **C declarations come from `libc`.** Morca calls C through the shared [`libc`](https://github.com/magmalake/libc.mojo) package, as dista and its libraries do; a pipeline that declares the same C functions itself should call `libc` too (#647).
