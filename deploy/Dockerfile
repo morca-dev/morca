@@ -23,7 +23,7 @@
 # installs from Debian's mirrors, the same release as the runtime stage.
 FROM ghcr.io/prefix-dev/pixi:0.78.0-bookworm AS build
 ARG DISTA_REV=33aed1f0b924b92ec9af1cf1c9005803c444e45f
-ARG K8S_REV=754ab370faadb661ce7e3f6bce242125efbad54a
+ARG K8S_REV=ee0542236058cc583c98c62f853b7aef7cb413b6
 ARG PIPELINES="examples/toy.mojo examples/fanout.mojo"
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev git ca-certificates \
     && rm -rf /var/lib/apt/lists/*

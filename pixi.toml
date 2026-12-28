@@ -33,9 +33,11 @@ threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "e74bf
 # `morca ui` serves its pages with flare, and reads JSON with json. Both ship
 # as source; flare builds its own native shims. flare is at ehsanmok/flare#52,
 # which calls C through libc: v0.14.1 declares some functions differently, and
-# morca doesn't link with it. Move to upstream's release once it has it.
+# morca doesn't link with it. json is v0.5.0 with one fix, from our fork:
+# without it a build for x86-64-v3 aborts the compiler. Move each to upstream's
+# release once it has the change.
 flare = { git = "https://github.com/millfolio/flare", rev = "f8958a86419f00e5b263ca826cd62e9ba5aa0efc" }
-json = { git = "https://github.com/ehsanmok/json", rev = "62f6e47c3a40e56e21c19b10bf0b5bcc2c0aee50" }
+json = { git = "https://github.com/millfolio/json", rev = "aaceb956e83e91fe353f944346981888133f0cb2" }
 # morca.sqlite_store, at the revision iceberg-mojo pins too. It has the name of
 # conda-forge's package with the `sqlite3` command, which can't be installed
 # beside it: the tests read a run's file with tests/sql.py.
@@ -144,7 +146,7 @@ extra-args = ["-g1", "--target-cpu", "apple-m1", "-I", "src", "-I", "$PREFIX/lib
 mojo-compiler = "==1.3.0"
 libc = { git = "https://github.com/magmalake/libc.mojo", rev = "b45deb4b678e0a38c4a07da2bac9bcc454733395" }
 dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "33aed1f0b924b92ec9af1cf1c9005803c444e45f" }
-k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "754ab370faadb661ce7e3f6bce242125efbad54a" }
+k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "ee0542236058cc583c98c62f853b7aef7cb413b6" }
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "a929dce843f53722c9c7366391d767927400b822" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "9192ab6bdd7488f1880511785f0b94c54e3b6d89" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "c7107cfd3a240de2dc1d4b37a9fd25dd4e58817c" }
@@ -152,7 +154,7 @@ arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev 
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "4e9006ecb0ced8851dab7787c4175e5dafd3d7cf" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "e74bff7fef4929770a0bcc59cb781c7fe65f64aa" }
 flare = { git = "https://github.com/millfolio/flare", rev = "f8958a86419f00e5b263ca826cd62e9ba5aa0efc" }
-json = { git = "https://github.com/ehsanmok/json", rev = "62f6e47c3a40e56e21c19b10bf0b5bcc2c0aee50" }
+json = { git = "https://github.com/millfolio/json", rev = "aaceb956e83e91fe353f944346981888133f0cb2" }
 sqlite = { git = "https://github.com/ehsanmok/sqlite", rev = "ce6c5d990506e03e4330af768e4a5813e54d5622" }
 
 [package.build-dependencies]
@@ -166,7 +168,7 @@ libc = { git = "https://github.com/magmalake/libc.mojo", rev = "b45deb4b678e0a38
 libpq = ">=16,<19"
 libsqlite = ">=3.45,<4"
 dista-mojo = { git = "https://github.com/morca-dev/dista", rev = "33aed1f0b924b92ec9af1cf1c9005803c444e45f" }
-k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "754ab370faadb661ce7e3f6bce242125efbad54a" }
+k8s-mojo = { git = "https://github.com/magmalake/k8s.mojo", rev = "ee0542236058cc583c98c62f853b7aef7cb413b6" }
 iceberg-mojo = { git = "https://github.com/magmalake/iceberg.mojo", rev = "a929dce843f53722c9c7366391d767927400b822" }
 postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "9192ab6bdd7488f1880511785f0b94c54e3b6d89" }
 objectstore-mojo = { git = "https://github.com/magmalake/objectstore.mojo", rev = "c7107cfd3a240de2dc1d4b37a9fd25dd4e58817c" }
@@ -174,7 +176,7 @@ arrow-mlake-mojo = { git = "https://github.com/magmalake/arrow-mlake.mojo", rev 
 memory-region-mojo = { git = "https://github.com/magmalake/memory-region.mojo", rev = "4e9006ecb0ced8851dab7787c4175e5dafd3d7cf" }
 threads-mojo = { git = "https://github.com/magmalake/threads.mojo", rev = "e74bff7fef4929770a0bcc59cb781c7fe65f64aa" }
 flare = { git = "https://github.com/millfolio/flare", rev = "f8958a86419f00e5b263ca826cd62e9ba5aa0efc" }
-json = { git = "https://github.com/ehsanmok/json", rev = "62f6e47c3a40e56e21c19b10bf0b5bcc2c0aee50" }
+json = { git = "https://github.com/millfolio/json", rev = "aaceb956e83e91fe353f944346981888133f0cb2" }
 sqlite = { git = "https://github.com/ehsanmok/sqlite", rev = "ce6c5d990506e03e4330af768e4a5813e54d5622" }
 
 
@@ -392,7 +394,7 @@ postgres-mojo = { git = "https://github.com/magmalake/postgres.mojo", rev = "919
 # The morca binary, which tests/lineage.sh builds for `morca lineage` and
 # `morca ui`, serves the UI with flare: the default environment's pins.
 flare = { git = "https://github.com/millfolio/flare", rev = "f8958a86419f00e5b263ca826cd62e9ba5aa0efc" }
-json = { git = "https://github.com/ehsanmok/json", rev = "62f6e47c3a40e56e21c19b10bf0b5bcc2c0aee50" }
+json = { git = "https://github.com/millfolio/json", rev = "aaceb956e83e91fe353f944346981888133f0cb2" }
 libsqlite = ">=3.45,<4"
 libpq = ">=16,<19"
 postgresql = ">=16,<19"
