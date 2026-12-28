@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.54.1 - 2026-12-27
+
+- **C declarations come from `libc`.** Morca calls C through the shared [`libc`](https://github.com/magmalake/libc.mojo) package, as dista and its libraries do; a pipeline that declares the same C functions itself should call `libc` too (#647).
+- **SQLite through [ehsanmok/sqlite](https://github.com/ehsanmok/sqlite)**, not our fork of it: a project that pins `sqlite-mojo`, or conda-forge's `sqlite` for the `sqlite3` command, beside morca has to drop it (#648).
+
 ## 0.54.0 - 2026-12-26
 
 - **No libcurl.** S3 and HTTP requests run on objectstore's own transport (evloop and OpenSSL), and the runtime image no longer ships `libcurl.so`; `http_proxy` and the other proxy variables are no longer read (#643).
