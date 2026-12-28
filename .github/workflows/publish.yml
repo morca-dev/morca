@@ -71,8 +71,7 @@ jobs:
           s = s.replace(old, '\n[package]\nname = "morca"\n')
 
           def forge(m):
-              mojo, plain, url, rev = m.groups()
-              name = mojo or plain
+              name, url, rev = [g for g in m.groups() if g]
               raw = url.replace("github.com", "raw.githubusercontent.com")
               raw = raw.removesuffix(".git") + f"/{rev}/pixi.toml"
               toml = urllib.request.urlopen(raw).read().decode()
@@ -88,7 +87,11 @@ jobs:
               body, sep, after = rest.partition("\n[")
               body = re.sub(r'(?m)^libc = \{ git = .*\}$', 'libc = ">=0.1.3,<0.2"', body)
               body = re.sub(r'(?m)^(?:([a-z0-9-]+)-mojo|(sqlite)) = \{ git = "(.+?)", rev = "(.+?)" \}$', forge, body)
-              # Still to decide: which Forge packages replace these two.
+              # Upstream's own packages: only a release of theirs is on Forge.
+              for name, url in re.findall(r'(?m)^(flare|json) = \{ git = "(.+?)"', body):
+                  if url != f"https://github.com/ehsanmok/{name}":
+                      sys.exit(f"{name} is pinned to {url}: wait for a release from ehsanmok/{name}")
+              body = re.sub(r'(?m)^(flare|json) = \{ git = "(.+?)", rev = "(.+?)" \}$', forge, body)
               left = re.findall(r"(?m)^(\w+) = \{ git = ", body)
               if left:
                   sys.exit(f"no Mojo Forge package for {', '.join(left)}")
