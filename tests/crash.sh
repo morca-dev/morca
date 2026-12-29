@@ -47,7 +47,7 @@ sched=
 run=$(q "SELECT max(id) FROM orca.runs")
 err=$(q "SELECT a.error FROM orca.attempts a JOIN orca.steps s ON a.step = s.id WHERE a.error LIKE 'crashed%' ORDER BY a.id LIMIT 1")
 echo "$err" | grep -q "^crashed: .*crashing 2024-02 as asked; at measure .*toy.mojo:[0-9]" \
-    || fail "the attempt's error: $err"
+    || { cat "$MORCA_LOGS/toy/$run/driver.log" >> "$log"; fail "the attempt's error: $err"; }
 step_err=$(q "SELECT error FROM orca.steps WHERE run = $run AND step = 'measure' AND partition = '2024-02'")
 [ "$step_err" = "$err" ] \
     || fail "the step's error isn't the attempt's: step has [$step_err], attempt has [$err], attempts: $(q "SELECT string_agg(a.id || ':' || coalesce(a.error, '-'), ' | ' ORDER BY a.id) FROM orca.attempts a")"

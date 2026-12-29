@@ -87,8 +87,10 @@ check() {
     fi
     [ "$peak" -ge "$lo" ] && [ "$peak" -le "$hi" ] \
         || fail "$where: run $run's peak $peak isn't within $lo..$hi"
-    awk -v c="$cpu" 'BEGIN { exit !(c >= 6 && c <= 14) }' \
-        || fail "$where: run $run's CPU $cpu s isn't within 6..14 (2 cores for 4 s)"
+    # Two processes burn a core each for 4 s: 8 s, less on a busy machine
+    # (GitHub's 3-core Macs gave 5.7). One alone can't use much over 4.
+    awk -v c="$cpu" 'BEGIN { exit !(c >= 4.5 && c <= 14) }' \
+        || fail "$where: run $run's CPU $cpu s isn't within 4.5..14 (2 cores for 4 s)"
     if $linux; then
         awk -v c="$cores" 'BEGIN { exit !(c >= 1.3 && c <= 3.0) }' \
             || fail "$where: run $run's peak cores $cores isn't within 1.3..3.0"
