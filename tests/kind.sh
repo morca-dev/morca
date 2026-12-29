@@ -478,8 +478,10 @@ echo "ok   a run whose image can't be pulled said so, alerted once, and was canc
 # it or holds a connection, restored into a new Postgres on an empty volume.
 kill "$fwd"; fwd=
 kubectl -n morca scale deployment/morca-scheduler deployment/morca-ui --replicas=0 > /dev/null
-kubectl -n morca rollout status deployment/morca-scheduler --timeout=60s > /dev/null
-kubectl -n morca rollout status deployment/morca-ui --timeout=60s > /dev/null
+# rollout status is done at 0 replicas while the old pods still shut down, and
+# one that then finds the new, empty Postgres creates the schema (#582).
+kubectl -n morca wait --for=delete pod -l 'app in (morca-scheduler, morca-ui)' --timeout=120s > /dev/null \
+    || fail "the scheduler and the UI, stopping"
 kubectl -n morca create job backup-kind --from=cronjob/morca-backup > /dev/null
 kubectl -n morca wait --for=condition=complete job/backup-kind --timeout=300s > /dev/null \
     || { kubectl -n morca logs job/backup-kind --all-containers || true; fail "the backup"; }
