@@ -1,0 +1,31 @@
+# GitHub sometimes has no macOS runner for the nightly CI run: a job waits 15
+# minutes and is cancelled ("The job was not acquired by Runner of type
+# hosted"), and the run fails without testing anything (#578). This runs
+# those jobs again, up to three times, with scripts/ci-retry-runners.sh. A
+# run with a job that failed on a runner is left alone: that is a failure to
+# read, not to retry.
+name: nightly retry
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: ${{ github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt == 1 }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: sh scripts/ci-retry-runners.sh "$GITHUB_REPOSITORY" "$RUN"

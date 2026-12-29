@@ -334,7 +334,9 @@ json /ops/fleet | jq -e '.summary.hosts == 5 and (.hosts | length) == 5 and .cha
 json '/ops/fleet?sort=cpu&dir=desc' | jq -e '[.hosts[] | select(.id != "control") | .id] == ["i-head", "i-w1", "i-w2", "i-w3"]' > /dev/null \
     || fail "/ops/fleet's JSON sorted: $(json '/ops/fleet?sort=cpu&dir=desc' | jq -c '[.hosts[].id]')"
 json /ops/workers | jq -e '.workers | map(.label) | sort == ["box", "lap"]' > /dev/null || fail "/ops/workers' JSON"
-[ "$(json /ops/workers | jq -c .)" = "$(curl -fsS "$base/api/workers" | jq -c .)" ] || fail "/ops/workers' JSON isn't /api/workers'"
+# But for the seconds since each heartbeat, which can pass between the two.
+unaged='del(.workers[].seen_seconds_ago)'
+[ "$(json /ops/workers | jq -c "$unaged")" = "$(curl -fsS "$base/api/workers" | jq -c "$unaged")" ] || fail "/ops/workers' JSON isn't /api/workers'"
 curl -fsS "$base/api/workers" | jq -e '.workers[] | select(.label == "lap") | .name == "w-lap" and .cpus == 8 and .pool == "bgent"' > /dev/null \
     || fail "/api/workers: $(curl -fsS "$base/api/workers")"
 echo "ok   /ops/fleet and /ops/workers redirect to Pools and keep their JSON; /fleet, /fleet/hosts and /system redirect; /ops goes to Control"
