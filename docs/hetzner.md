@@ -63,7 +63,7 @@ Cloudflare ---- tunnel ------>| cloudflared -> ui:8270, console:8080            
 7. **Images**: the scheduler's image is the project's, built on morca's
    runtime image (`ghcr.io/morca-dev/morca-runtime:<morca version>`) and
    named after the project (`MORCA_IMAGE`; the census's is still
-   `ghcr.io/morca-dev/census:<tag>`); see [Images](#images).
+   `ghcr.io/mojourney/census:<tag>`); see [Images](#images).
 
 ## First setup
 
@@ -330,7 +330,7 @@ once memory is nearly full, which pressure should keep from happening.
 ## Deploying code
 
 ```sh
-./deploy.sh a1b2c3d                    # pulls ghcr.io/morca-dev/census:a1b2c3d, starts again what changed
+./deploy.sh a1b2c3d                    # pulls ghcr.io/mojourney/census:a1b2c3d, starts again what changed
 ./deploy.sh a1b2c3d console=latest     # one app on another tag, kept in later deploys
 ./deploy.sh a1b2c3d console=-          # that app on the morca tag again, now and in later deploys
 ./deploy.sh --all a1b2c3d              # every container again, changed or not
@@ -364,7 +364,7 @@ label from the registry (`curl`; a private image as `GHCR_USER` with
 `ghcr-token`) and stop when they're older:
 
 ```text
-deploy.sh: ghcr.io/morca-dev/census:a1b2c3d needs morca-hetzner >= 0.34.0, and these scripts are 0.33.0: get the newest with curl -fsSL https://github.com/morca-dev/morca/releases/latest/download/morca-hetzner.tar.gz | tar -xz, and run them from morca-hetzner-<version>/; nothing was changed on the server
+deploy.sh: ghcr.io/mojourney/census:a1b2c3d needs morca-hetzner >= 0.34.0, and these scripts are 0.33.0: get the newest with curl -fsSL https://github.com/morca-dev/morca/releases/latest/download/morca-hetzner.tar.gz | tar -xz, and run them from morca-hetzner-<version>/; nothing was changed on the server
 ```
 
 So you need new tools only when that check says so, or when a release's
@@ -538,7 +538,9 @@ sequence itself, logging each step:
    pipelines from the new image (`docker exec scheduler morca register`, its
    `morca.toml`), so queued runs move to the new code before any starts.
    The pipelines are in the scheduler's image, so when it wasn't replaced
-   there is nothing new to register;
+   there is nothing new to register, unless a deploy before was cut off
+   here (its ssh connection dropped): the same deploy again then registers,
+   drains the old scheduler and unpauses what that one paused;
 6. if it paused them, `morca-stack resume`: unpauses the pipelines it
    paused, and only those (not ones the watchdog or you paused).
 
@@ -688,7 +690,8 @@ way back. It checks:
   removed), and unless `OVERLAP=0` exactly one instance leads. An old
   scheduler still draining is an `info` line, not a failure:
   `scheduler-old-<time>: draining N run(s) (outdated)`;
-- the pipelines: at least one registered, and each one's binary is in the
+- the pipelines: at least one registered, registered again since the
+  scheduler was last replaced (`morca-stack register`), and each one's binary is in the
   scheduler's image (`morca-stack register` fixes a stale one; for one the
   image no longer has, `docker exec scheduler morca retire <pipeline>`); the
   paused ones are listed, the retired ones left out;
@@ -1043,6 +1046,7 @@ is limited only to what the host can grant.
 ```sh
 ssh root@<ip> morca-stack configure CGROUPS=0
 ssh root@<ip> morca-stack apply           # replaces the scheduler only; pause first, or --force
+ssh root@<ip> morca-stack register        # after any apply by hand that replaced the scheduler; check fails without it
 ```
 
 `CGROUPS=1` (or the line removed from `stack.conf`) turns it on again.
@@ -1293,10 +1297,10 @@ Hetzner console. The Volume has delete protection, which `--all` lifts.
 ## Images
 
 The scripts pull `<MORCA_IMAGE>:<tag>`, the project's image (`MORCA_IMAGE` in
-`hetzner.env`, `ghcr.io/morca-dev/census` unless it says otherwise). Name a
-project's image after the project, `ghcr.io/mojourney/census` rather
-than `ghcr.io/morca-dev/census`: it's the project's code, versioned by the
-project. The census's is still `ghcr.io/morca-dev/census`.
+`hetzner.env`, `ghcr.io/mojourney/census` unless it says otherwise). Name a
+project's image after the project: it's the project's code, versioned by the
+project. The census's is `ghcr.io/mojourney/census`; its versions before
+1.48.1 are only at `ghcr.io/morca-dev/census`.
 
 **The runtime image.** Each morca release has
 `ghcr.io/morca-dev/morca-runtime:<version>` (`0.24.0`, for linux/arm64 and
@@ -1467,7 +1471,7 @@ To see what a stack registers, before a deploy:
 
 ```sh
 docker run --rm -v "$PWD/dev:/o" --entrypoint /opt/morca/bin/morca \
-    ghcr.io/morca-dev/census:<tag> config show --file --overlay /o/morca.overlay.toml
+    ghcr.io/mojourney/census:<tag> config show --file --overlay /o/morca.overlay.toml
 ```
 
 ## A dev stack
@@ -1546,7 +1550,7 @@ first. One level below the zone, because Cloudflare's free Universal SSL
 certificate covers `mojourney.dev` and `*.mojourney.dev` only:
 `orca.beta.mojourney.dev` would need an Advanced Certificate.
 
-**Images.** The census's CI pushes `ghcr.io/morca-dev/census:<short sha>` from
+**Images.** The census's CI pushes `ghcr.io/mojourney/census:<short sha>` from
 its `dev` branch (and `dev`); main builds none, so both stacks deploy dev's
 images. To try a morca main commit, pin it on the census's `dev` branch
 (`morca-mojo = { git = ..., rev = "<sha>" }` in `pixi.toml`, then `pixi lock`),

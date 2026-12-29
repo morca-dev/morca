@@ -258,7 +258,7 @@ commits `.github/workflows/ci.yml` pins. [Develop
 locally](https://mlake.dev/getting-started/develop) has the whole layout, a
 loop that clones it from the workflow, the examples, a local Postgres,
 scheduler and UI, the test suites and their timings, and how to try a change
-inside [mojo-census](https://github.com/morca-dev/census) before it is
+inside [mojo-census](https://github.com/mojourney/census) before it is
 released. `pixi run -e default test` is the whole default suite (`pixi run
 test` stops with "the task 'build-shared' is ambiguous"), about 12 minutes.
 

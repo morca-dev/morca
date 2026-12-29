@@ -693,7 +693,7 @@ comptime PROJECT_DOCKERFILE: StaticString = """# The image `morca aws push` buil
 #     docker build -f project.Dockerfile --build-arg MORCA_VERSION=0.24.0 \\
 #         -t ghcr.io/<owner>/<project>:<version> .
 #
-# Name the image after the project (ghcr.io/morca-dev/census, not
+# Name the image after the project (ghcr.io/mojourney/census, not
 # ghcr.io/morca-dev/morca), and set MORCA_IMAGE in deploy/hetzner's
 # hetzner.env to it. MORCA_RUNTIME names another runtime repository, such as
 # one built locally (`docker build -f deploy/runtime.Dockerfile -t
