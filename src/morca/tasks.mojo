@@ -12,7 +12,7 @@ def load(mut ctx: Ctx, raw: RawFile) raises -> Loaded:
 ```
 
 A run of a pipeline with tasks starts one dista `Runtime` before its first
-step and keeps it until the run ends: in local mode it forks a head and
+step and keeps it until the run ends: in local mode it starts a head and
 `MORCA_WORKERS` workers (default 4) with no group, and the workers of each
 group `MORCA_GROUPS` names (`gpu=1,io=2`, which the local runner and the
 control host set from the pipeline's groups, docs/groups.md); with
@@ -20,7 +20,13 @@ control host set from the pipeline's groups, docs/groups.md); with
 set, `morca_main` hands the process to dista before reading its arguments.
 
 The runtime starts before morca opens a database connection or its heartbeat
-thread, so the forked head and workers inherit neither.
+thread, so the head and workers inherit neither.
+
+`morca_main` starts local workers as new processes of the pipeline's binary
+(`spawn=True`), so a task may use threads: `max.algorithm.parallelize` hangs or
+crashes in a forked process (dista #171). What a pipeline's own `main` does
+before `morca_main` therefore runs again in each worker. `Pipeline.run`,
+called from any program, still forks them.
 
 A task may make HTTPS requests in a forked worker with nothing set up before
 the fork: objectstore's transport (evloop and OpenSSL) runs no Objective-C
@@ -113,8 +119,11 @@ trait TaskSet:
     comptime HAS_RUNTIME: Bool
 
     @staticmethod
-    def start(workers: Int) raises -> Self.RT:
-        """Starts the runtime: forks a local cluster, or joins `DISTA_HEAD`."""
+    def start(workers: Int, *, spawn: Bool = False) raises -> Self.RT:
+        """Starts the runtime: a local cluster, or joins `DISTA_HEAD`. With
+        `spawn`, the local workers are this program started again, not
+        forked: for a `main` that comes straight here in a worker, as
+        `morca_main` does."""
         ...
 
     @staticmethod
@@ -136,14 +145,16 @@ struct Tasks[*Ts: TaskLike](TaskSet):
     comptime HAS_RUNTIME = True
 
     @staticmethod
-    def start(workers: Int) raises -> Self.RT:
+    def start(workers: Int, *, spawn: Bool = False) raises -> Self.RT:
         var head = getenv("DISTA_HEAD")
         if head and getenv("DISTA_ROLE") != "head":
             # A head pod may wait for a node and its image.
             wait_for_head(
                 head, Float64(getenv("MORCA_HEAD_WAIT_SECONDS", "300"))
             )
-        return Self.RT(workers=workers, groups=getenv("MORCA_GROUPS"))
+        return Self.RT(
+            workers=workers, groups=getenv("MORCA_GROUPS"), spawn=spawn
+        )
 
     @staticmethod
     def names() -> List[String]:
@@ -164,7 +175,7 @@ struct NoTasks(TaskSet):
     comptime HAS_RUNTIME = False
 
     @staticmethod
-    def start(workers: Int) raises -> Self.RT:
+    def start(workers: Int, *, spawn: Bool = False) raises -> Self.RT:
         return None
 
     @staticmethod

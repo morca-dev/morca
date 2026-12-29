@@ -148,7 +148,7 @@ it:
 | Provider | Give | Take back |
 |---|---|---|
 | Pool host (`morca worker`) | `join_claim` to `MemberSpec` | Drain, then kill |
-| Local and `control` | The run's process forks each group's workers (`Runtime(groups=...)`, from `MORCA_GROUPS`), all sharing the run's grant | The run's end |
+| Local and `control` | The run's process starts each group's workers (`Runtime(groups=...)`, from `MORCA_GROUPS`), all sharing the run's grant | The run's end |
 | Kubernetes | A worker Pod per worker, sized from the group, with `DISTA_GROUP` and `nvidia.com/gpu` | The run's end |
 
 - One function builds a dista process's environment for all of them,
@@ -162,8 +162,8 @@ it:
 - On local and `control` the run is admitted as one: its groups' GPUs, a
   group's `gpus` for each of its MAX workers, are part of its request and
   come from the scheduler's host, counted as a worker counts its own
-  (`MORCA_HOST_GPUS`, else `nvidia-smi`). Every forked worker sees all of
-  the run's GPUs, since dista forks them with one environment; dista's
+  (`MORCA_HOST_GPUS`, else `nvidia-smi`). Every such worker sees all of
+  the run's GPUs, since dista starts them with one environment; dista's
   groups keep the model's tasks on the group's workers. A group's `cpus`
   and `memory_gb` aren't used there.
 - The `ec2` placement gets none of this. It is to be retired

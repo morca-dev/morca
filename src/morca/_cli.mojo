@@ -31,7 +31,7 @@ pipeline's. `MORCA_STALE_SECONDS` (default 30) is how old a run's heartbeat must
 be before another process may resume it.
 
 A pipeline with dista tasks gets a runtime per run, started before anything
-else so its forked processes inherit no connection or thread; run with
+else so its processes inherit no connection or thread; run with
 `DISTA_ROLE` set, the binary is a dista head or worker instead (see
 `morca.tasks`). With `MORCA_LOGS` set, a directory or a location in object
 storage (`morca._internal.logs`), attempts log there, the run's dista timeline is
@@ -128,6 +128,8 @@ def seed_random():
 def morca_main[P: type_of(Pipeline)]() raises:
     """Parses the command line and runs the command on `P`."""
     seed_random()
+    # First, before anything a worker shouldn't repeat: a local run's workers
+    # are this program started again (`spawn=True` below).
     comptime if P.tasks.HAS_RUNTIME:
         if getenv("DISTA_ROLE"):
             _ = P.tasks.start(1)  # serves as a head or worker, then exits
@@ -278,7 +280,9 @@ def _command[P: type_of(Pipeline)](args: List[String]) raises -> Int:
                 "run needs MORCA_DATABASE_URL: a worker's run (MORCA_STATE_URL)"
                 " only resumes the run it was given"
             )
-        var rt = P.tasks.start(workers() if P.tasks.HAS_RUNTIME else 0)
+        var rt = P.tasks.start(
+            workers() if P.tasks.HAS_RUNTIME else 0, spawn=True
+        )
         if not url:
             var mem = MemoryStore()
             return _run[P](rt, mem, keys, new_code)
@@ -304,7 +308,9 @@ def _command[P: type_of(Pipeline)](args: List[String]) raises -> Int:
                 _usage(String("unknown argument: ", args[i]))
         if run < 0:
             _usage("resume needs a run")
-        var rt = P.tasks.start(workers() if P.tasks.HAS_RUNTIME else 0)
+        var rt = P.tasks.start(
+            workers() if P.tasks.HAS_RUNTIME else 0, spawn=True
+        )
         if state_url:
             var api = HttpStore(state_url, getenv("MORCA_STATE_TOKEN"))
             return _resume[P](rt, api, run, allow_new_code)

@@ -413,7 +413,7 @@ workers beside the workers with no group, from the run's start to its end.
 None of them scales: each group gets its MAX (a count is its own), the
 MIN of a range is used only where demand is reported, on a pool.
 
-- **Local runner and `control`.** The run's process forks its dista
+- **Local runner and `control`.** The run's process starts its dista
   workers itself: as before, `MORCA_WORKERS` with no group (control's
   `MORCA_CONTROL_WORKERS`), and now also each group's MAX, which it reads
   from `MORCA_GROUPS` (`gpu=2,io=1`). The run is admitted and granted as

@@ -71,7 +71,7 @@ def load(mut ctx: Ctx, raw: RawFile) raises -> Loaded:
 ```
 
 - **`Ctx` stays one type.** It holds the runtime by address, and `ctx.runtime[T]()` returns it as `T.RT` (`Runtime[*Ts]`) after checking that `T`'s tasks are the run's. The check compares task linkage names, because every `Runtime` reflects to the same type name. *Verified.*
-- **One runtime per run**, started before the first step and kept to the end: in local mode it forks a head and `MORCA_WORKERS` workers (default 4); with `DISTA_HEAD` set it joins that cluster. It starts before morca opens a database connection or its heartbeat thread, so the forked processes inherit neither. A pipeline without `tasks=` starts none.
+- **One runtime per run**, started before the first step and kept to the end: in local mode it starts a head and `MORCA_WORKERS` workers (default 4), the workers as new processes of the binary so that tasks can use threads; with `DISTA_HEAD` set it joins that cluster. It starts before morca opens a database connection or its heartbeat thread, so these processes inherit neither. A pipeline without `tasks=` starts none.
 - **The same binary is dista's head and worker.** With `DISTA_ROLE` set, `morca_main` hands the process to dista before reading its arguments, so `DISTA_ROLE=worker DISTA_HEAD=... taxi` is a worker. *Verified* by hand: a head, three workers and a driver, each a separate process of the fanout example.
 - **The tasks are part of the DAG**: their names are in `describe` and in the registry hash.
 
