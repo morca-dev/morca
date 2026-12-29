@@ -386,12 +386,22 @@ else
     # shellcheck disable=SC2086
     applied=$(remote morca-stack apply --tag "$tag" $args $all ${force:+"$force"} $ov 2>&1) || failed=1
     echo "$applied"
-    if [ "$failed" = 1 ] && ! echo "$applied" | grep -q '^scheduler: replaced'; then
+    # A deploy before that was cut off (its ssh connection dropped) once the
+    # scheduler was replaced: the rest of it is done here, the pipelines
+    # registered, the old scheduler drained and what it paused unpaused.
+    unfinished=0
+    if echo "$applied" | grep -q "^morca-stack: the scheduler was replaced before, and its pipelines weren't registered"; then
+        log "a deploy before replaced the scheduler and didn't finish: finishing it"
+        unfinished=1
+        quiesced=1
+        left="what the deploy before paused stays paused (fix it and rerun, or ssh root@$IP morca-stack resume)"
+    fi
+    if [ "$failed" = 1 ] && [ "$unfinished" = 0 ] && ! echo "$applied" | grep -q '^scheduler: replaced'; then
         finish_failed "$applied" "the deploy failed"
     fi
     # The pipelines are in the scheduler's image: registered again when it
     # was replaced.
-    if echo "$applied" | grep -q '^scheduler: replaced' || { [ "$DRY_RUN" = 1 ] && [ "$scheduler" = 1 ]; }; then
+    if [ "$unfinished" = 1 ] || echo "$applied" | grep -q '^scheduler: replaced' || { [ "$DRY_RUN" = 1 ] && [ "$scheduler" = 1 ]; }; then
         log "registering the pipelines from $tag"
         if [ "$quiesced" = 0 ]; then
             remote morca-stack register \
@@ -405,7 +415,10 @@ else
     fi
     # The old scheduler drains in the background, for as long as its runs
     # take: not waited for (#397).
-    if [ "$overlap" = 1 ] && echo "$applied" | grep -q '^scheduler: replaced'; then
+    if [ "$unfinished" = 1 ]; then
+        remote morca-stack drain-old \
+            || die "$tag is deployed and registered, but asking the old scheduler to drain failed (ssh root@$IP morca-stack drain-old)"
+    elif [ "$overlap" = 1 ] && echo "$applied" | grep -q '^scheduler: replaced'; then
         log "the old scheduler drains its runs in the background; not waiting for them"
         remote morca-stack drain-old \
             || die "$tag is deployed and registered, but asking the old scheduler to drain failed (ssh root@$IP morca-stack drain-old)"

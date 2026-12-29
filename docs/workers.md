@@ -457,7 +457,7 @@ has them as `host_image` and `host_upgrade` (`orca.workers`, migration 69).
 ## Running a worker
 
 ```sh
-MORCA_WORKER_TOKEN=orca_... MORCA_IMAGE=ghcr.io/morca-dev/census:0.11.0 \
+MORCA_WORKER_TOKEN=orca_... MORCA_IMAGE=ghcr.io/mojourney/census:1.49.0 \
 MORCA_WAREHOUSE=s3://... MORCA_LOGS=s3://... MORCA_SECRET_FETCH=/etc/orca/fetch-secret \
   morca worker --pool bgent --remote https://orca.mlake.dev
 ```

@@ -14,7 +14,8 @@
 #   the pipelines, and refuses with runs running unless --force; a second
 #   rollback goes forward again;
 # - a deploy registers the pipelines after the apply and before it unpauses,
-#   and leaves them paused when that fails;
+#   and leaves them paused when that fails; one cut off before that fails
+#   check, and the same deploy again registers and unpauses;
 # - a backup's failed delete of an old dump only warns, and a failed upload
 #   is tried three times;
 # - each backup writes <time>.paused beside the dump: the pipelines paused
@@ -273,6 +274,37 @@ stack register > /dev/null || fail "morca-stack register"
 stack resume > /dev/null || fail "morca-stack resume"
 [ "$(cat "$FAKE/paused")" = manual1 ] || fail "paused after resume: $(cat "$FAKE/paused")"
 
+# A deploy cut off after its apply (the ssh connection drops), so nothing is
+# registered and what it paused stays paused: check says so, and the same
+# deploy again finishes it though it replaces nothing.
+stack quiesce > /dev/null || fail "quiesce"
+stack apply --tag bbb2223 > "$FAKE/out" 2>&1 || fail "the apply of a deploy cut off"
+has "^scheduler: replaced"
+grep -q "weren't registered" "$FAKE/out" && fail "an apply that replaced the scheduler says it's unregistered"
+grep -qx toy "$FAKE/paused" || fail "toy isn't paused by the deploy cut off"
+MORCA_STACK_CHECK_SECONDS=0 stack check > "$FAKE/out" 2>&1 && fail "check with the pipelines not registered"
+has "FAIL  pipelines: not registered since the scheduler was replaced (morca-stack register)"
+touch "$FAKE/register-fails"
+deploy bbb2223 && fail "finishing a deploy whose register fails"
+has "bbb2223 is deployed, but registering failed; the pipelines stay paused"
+rm "$FAKE/register-fails"
+: > "$FAKE/docker.log"
+deploy bbb2223 || fail "the deploy again, to finish the one cut off"
+has "a deploy before replaced the scheduler and didn't finish: finishing it"
+has "registering the pipelines from bbb2223"
+has "check: all ok"
+grep -q 'run -d --name scheduler' "$FAKE/docker.log" && fail "finishing a deploy replaced the scheduler"
+order=$(grep -o 'exec scheduler morca register\|morca unpause toy' "$FAKE/docker.log" | tr '\n' ,)
+[ "$order" = "exec scheduler morca register,morca unpause toy," ] || fail "finishing a deploy: not register, then unpause: $order"
+[ "$(cat "$FAKE/paused")" = manual1 ] || fail "paused after finishing a deploy: $(cat "$FAKE/paused")"
+: > "$FAKE/docker.log"
+deploy bbb2223 || fail "the deploy a third time"
+has "the scheduler wasn't replaced: the pipelines stay registered as they are"
+grep -q 'morca register' "$FAKE/docker.log" && fail "registered with nothing to finish"
+# As before: bbb2222 runs, after aaa1111.
+deploy aaa1111 || fail "back to aaa1111"
+deploy bbb2222 || fail "back to bbb2222"
+
 # The same tags again keep the ones before.
 stack apply --tag bbb2222 > /dev/null
 [ "$(stack tags --previous)" = aaa1111 ] || fail "a re-apply moved previous: $(stack tags --previous)"
@@ -400,6 +432,7 @@ grep -q 'run -d\|rm -f' "$FAKE/docker.log" && fail "plan started or removed a co
 
 # A census-only deploy: no pause, a backup, the console replaced and
 # nothing else, nothing registered.
+stack register > /dev/null || fail "registering after the applies by hand"
 : > "$FAKE/docker.log"
 deploy eee5555 console=hhh8888 || fail "a console-only deploy"
 has "  console replace image fff6666 -> hhh8888"
@@ -889,6 +922,7 @@ stack apply --only ui --app console=jjj0000 > "$FAKE/out" 2>&1 && fail "--only u
 [ "$(stack tags)" = "morca eee5555, console iii9999" ] || fail "tags after --only: $(stack tags)"
 
 # Rolling back an app only goes on over running runs and registers nothing.
+stack register > /dev/null || fail "registering after the applies by hand"
 echo 1 > "$FAKE/running"
 : > "$FAKE/docker.log"
 deploy --rollback || fail "an app-only deploy.sh --rollback"
@@ -1288,6 +1322,7 @@ HETZNER_ENV=$shared/hetzner.env HETZNER_LOCAL_ENV=$FAKE/other.local.env sh deplo
     && fail "a local file that sets NAME"
 has "sets NAME: the stack's name belongs in $shared/hetzner.env"
 # morca-stack check: the smoke check deploy.sh ends with.
+stack register > /dev/null || fail "registering after the applies by hand"
 export MORCA_STACK_CHECK_SECONDS=0
 tags=$(stack tags)
 stack check > "$FAKE/out" 2>&1 || fail "check on a healthy stack"

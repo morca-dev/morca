@@ -148,7 +148,7 @@ safe() { # VALUE WHAT: letters, digits and ._:/@=- only
         "" | *[!A-Za-z0-9._:/@=-]*) die "$2: refusing '$1' (letters, digits and ._:/@=- only)" ;;
     esac
 }
-[ -n "${MORCA_IMAGE:-}" ] || die "MORCA_IMAGE isn't set ($KUBE_ENV): the project's image, without its tag (ghcr.io/morca-dev/census, say); nothing was changed"
+[ -n "${MORCA_IMAGE:-}" ] || die "MORCA_IMAGE isn't set ($KUBE_ENV): the project's image, without its tag (ghcr.io/mojourney/census, say); nothing was changed"
 safe "$MORCA_IMAGE" MORCA_IMAGE
 [ -z "$tag" ] || safe "$tag" "the tag"
 d_how="set DRAIN_SECONDS in $KUBE_ENV to how long, in seconds, an old scheduler may keep draining its runs after a deploy before it kills them (e.g. DRAIN_SECONDS=604800, a week; docs/hetzner.md#the-drain-limit); nothing was changed"

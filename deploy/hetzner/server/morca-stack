@@ -1071,6 +1071,9 @@ EOF
             return 0
             ;;
     esac
+    # Its pipelines are to be registered again, also when whoever runs this
+    # is gone by then (a dropped ssh connection): cmd_register removes it.
+    [ "$a_name" != scheduler ] || touch "$STATE/register-due"
     if [ "$a_name" = scheduler ] && [ "$overlap" = 1 ] \
         && [ "$(docker inspect -f '{{.State.Running}}' scheduler 2> /dev/null)" = true ]; then
         overlap_scheduler "$a_spec" "$a_args" "$a_files" "$a_why" "$@"
@@ -1379,6 +1382,11 @@ cmd_apply() {
     # The one env file all apps had before each had its own (#331).
     rm -f "$CONF/app.env"
     echo "morca-stack: applied $image:$tag"
+    # deploy.sh reads this line.
+    case " $replaced " in
+        *" scheduler "*) ;;
+        *) [ ! -f "$STATE/register-due" ] || echo "morca-stack: the scheduler was replaced before, and its pipelines weren't registered (morca-stack register)" ;;
+    esac
 }
 
 # After cmd_apply (and what has to follow it even so): fails if a new
@@ -1400,6 +1408,7 @@ cmd_register() {
         }
         sleep 2
     done
+    rm -f "$STATE/register-due"
     echo "$out" | sed 's/^/morca-stack: /'
 }
 
@@ -1480,11 +1489,12 @@ cmd_rollback() {
     # shellcheck disable=SC2086
     cmd_apply $args $force
     # The pipelines are in the scheduler's image: registered again only
-    # when that changed.
-    case " $replaced " in
-        *" scheduler "*) cmd_register ;;
-        *) echo "morca-stack: the scheduler kept running, so the pipelines stay registered as they are" ;;
-    esac
+    # when that changed, now or in a deploy that didn't get to it.
+    if [ -f "$STATE/register-due" ]; then
+        cmd_register
+    else
+        echo "morca-stack: the scheduler kept running, so the pipelines stay registered as they are"
+    fi
     apply_failed
     echo "morca-stack: rolled back to $(cmd_tags); morca-stack rollback again goes forward to $(cmd_tags --previous)"
 }
@@ -2009,6 +2019,8 @@ cmd_check() {
     done
     if [ "$n" = 0 ]; then
         check_fail "pipelines: none registered (morca-stack register)"
+    elif [ -f "$STATE/register-due" ]; then
+        check_fail "pipelines: not registered since the scheduler was replaced (morca-stack register)"
     elif [ -n "$missing" ]; then
         check_fail "pipelines: not in the scheduler's image:$missing (morca-stack register)"
     else
