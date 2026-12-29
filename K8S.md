@@ -68,6 +68,7 @@ kubectl -n morca create secret generic morca-secrets --from-literal=orca.github-
 
 ```sh
 kubectl -n morca scale deployment/morca-scheduler deployment/morca-ui --replicas=0
+kubectl -n morca wait --for=delete pod -l 'app in (morca-scheduler, morca-ui)' --timeout=120s
 kubectl -n morca delete job morca-restore --ignore-not-found
 kubectl apply -f deploy/k8s/restore/restore.yaml        # the newest dump
 kubectl -n morca wait --for=condition=complete job/morca-restore --timeout=600s
