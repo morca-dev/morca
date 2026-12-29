@@ -48,6 +48,13 @@ out=$(MORCA_NOW=2024-11-02T12:00Z ./build/daily fires 1) || fail "fires exited $
 ./build/toy fires 1 --after 2024-01-15T00:00Z | grep -q '^2024-02-02T03:00:00Z 2024-02-02T03:00:00 2024-01$' \
     || fail "toy fires"
 
+# A local run's dista workers are the binary started again, not forked, so
+# their tasks can use threads; its groups' workers too.
+scripts/pipelines.sh spawned
+out=$(MORCA_WORKERS=2 MORCA_GROUPS=gpu=1 ./build/spawned run --partitions 2024-01) \
+    || fail "spawned run exited $?: $out"
+echo "$out" | grep -q '^ask 2024-01 succeeded$' || fail "ask didn't succeed: $out"
+
 for args in "" "run" "run --partitions 2024-03..2024-01" "nope"; do
     set +e
     # shellcheck disable=SC2086

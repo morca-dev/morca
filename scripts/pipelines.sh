@@ -40,6 +40,7 @@ daily:examples/daily.mojo
 chaos_pipeline:tests/chaos_pipeline.mojo
 defer:tests/defer_pipeline.mojo
 hourly:tests/hourly.mojo
+spawned:tests/spawned_pipeline.mojo
 six-hourly:tests/six_hourly.mojo
 weekly:tests/weekly.mojo
 stop:tests/stop_pipeline.mojo
