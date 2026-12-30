@@ -56,6 +56,7 @@ all='executor-core:tests/test_sample.mojo:test-sample
 executor-core:tests/test_steps.mojo:test-steps
 executor-core:tests/test_cron.mojo:test-cron
 executor-core:tests/test_warehouse.mojo:test-warehouse
+executor-core:tests/test_assets.mojo:test-assets
 executor-core:tests/test_store.mojo:test-store
 executor-core:tests/test_formal_pins.mojo:test-formal-pins
 executor-core:tests/test_state.mojo:test-state

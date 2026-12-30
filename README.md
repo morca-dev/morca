@@ -118,6 +118,7 @@ pixi run morca && ./build/morca register ./build/toy && ./build/morca scheduler 
                                # (EC2 instances, Kubernetes pods, remote workers), Ops > Watchdog the rules that pause pipelines
                                # Pipelines > Timeline: each pipeline's runs over 1 h to 7 d, in dataset order, with what started what;
                                # a run's page draws its Dista timeline (zoom, hover) without leaving for Perfetto
+./build/morca assets ls          # files kept in the stack's bucket for steps (morca.assets.fetch_once): also put and rm, to seed one by hand
 ./build/morca user add alice    # a login for the UI's actions; the password from stdin
 ./build/morca status taxi       # its state and latest runs, with how long each ran, as its page shows them
 ./build/morca login https://morca.example.com   # from a laptop: a token for the deployed UI, kept mode 600

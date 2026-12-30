@@ -183,6 +183,7 @@ sqlite = { git = "https://github.com/ehsanmok/sqlite", rev = "ce6c5d990506e03e43
 [tasks]
 test-steps = { cmd = "scripts/unit-tests.sh build executor-core && scripts/unit-tests.sh run test-steps" }
 test-cron = { cmd = "scripts/unit-tests.sh build executor-core && scripts/unit-tests.sh run test-cron" }
+test-assets = { cmd = "scripts/unit-tests.sh build executor-core && scripts/unit-tests.sh run test-assets" }
 test-warehouse = { cmd = "scripts/unit-tests.sh build executor-core && scripts/unit-tests.sh run test-warehouse" }
 test-cli = { cmd = "tests/cli.sh" }
 test-hetzner = { cmd = "tests/hetzner.sh && tests/hetzner-stacks.sh && tests/hetzner-tools.sh && tests/hetzner-version.sh" }
@@ -350,7 +351,7 @@ test-kind = { cmd = "tests/kind.sh" }
 build-shared = { cmd = "scripts/build-shared.sh" }
 # CI runs these three parts on runners of their own; `test` is all of them.
 # The executor, stores, crashes, what runs use and the data a run makes:
-test-executor-core = { depends-on = ["build-shared", "test-sample", "test-steps", "test-cron", "test-warehouse", "test-cli", "test-hetzner", "test-compile-fail", "test-store", "test-formal-pins", "test-state", "test-formal-migrate", "test-formal-fence", "test-crash", "test-tasks", "test-logs", "test-kube", "test-usage", "test-resources", "test-recommend", "test-cgroups", "test-aws", "test-source", "test-highlight", "test-step-cards", "test-graph", "test-locate", "test-timeline", "test-datasets", "test-db-blip", "test-chaos", "test-chaos-sqlite", "test-conformance"] }
+test-executor-core = { depends-on = ["build-shared", "test-sample", "test-steps", "test-cron", "test-warehouse", "test-assets", "test-cli", "test-hetzner", "test-compile-fail", "test-store", "test-formal-pins", "test-state", "test-formal-migrate", "test-formal-fence", "test-crash", "test-tasks", "test-logs", "test-kube", "test-usage", "test-resources", "test-recommend", "test-cgroups", "test-aws", "test-source", "test-highlight", "test-step-cards", "test-graph", "test-locate", "test-timeline", "test-datasets", "test-db-blip", "test-chaos", "test-chaos-sqlite", "test-conformance"] }
 # Workers, pools, placement and the clouds they run on:
 test-executor-workers = { depends-on = ["build-shared", "test-ec2", "test-autoscale", "test-no-workers", "test-pool", "test-hcloud", "test-pool-scale", "test-pool-scale-ec2", "test-pool-image", "test-run-cluster", "test-secrets", "test-placement", "test-grants", "test-pressure", "test-lost-workers"] }
 test-executor = { depends-on = ["test-executor-core", "test-executor-workers"] }
@@ -465,6 +466,7 @@ test-sensed-behind-live = { cmd = "scripts/with-postgres.sh tests/sensed_behind_
 test-lineage-s3 = { cmd = "MORCA_TEST_S3=1 scripts/with-minio.sh scripts/with-postgres.sh tests/lineage.sh", depends-on = ["build-liblake"] }
 test-sensors-s3 = { cmd = "MORCA_TEST_S3=1 scripts/with-minio.sh scripts/with-postgres.sh tests/sensors.sh", depends-on = ["build-liblake"] }
 # The sampler's lines uploaded to the bucket while it runs and when it ends.
+test-assets-s3 = { cmd = "scripts/with-minio.sh tests/assets.sh" }
 test-sample-s3 = { cmd = "MORCA_TEST_S3=1 scripts/with-minio.sh tests/sample.sh", depends-on = ["build-liblake"] }
 test-keyed = { cmd = "scripts/with-postgres.sh tests/keyed.sh", depends-on = ["build-liblake"] }
 test-keyed-backfills = { cmd = "scripts/with-postgres.sh tests/keyed_backfills.sh", depends-on = ["build-liblake"] }
@@ -475,7 +477,7 @@ test-keyed-names = { cmd = "scripts/with-postgres.sh tests/keyed_names.sh", depe
 test-worker = { cmd = "scripts/with-postgres.sh tests/worker.sh", depends-on = ["build-liblake"] }
 # CI runs these three groups on runners of their own; test-data is all three.
 test-data-tables = { depends-on = ["build-shared", "test-tables", "test-tables-source", "test-lake", "test-lake-batch", "test-lake-batch-source", "test-append-files", "test-replace", "test-replace-concurrent", "test-formal-retry", "test-run-token", "test-chaos-tables", "test-lineage", "test-dataview", "test-commits", "test-expire", "test-expire-cancelled", "test-taxi"] }
-test-data-sensors = { depends-on = ["build-shared", "test-sensors", "test-conformance-tables", "test-keys-per-run", "test-sensed-behind-live", "test-lineage-s3", "test-sensors-s3", "test-sample-s3", "test-worker"] }
+test-data-sensors = { depends-on = ["build-shared", "test-sensors", "test-conformance-tables", "test-keys-per-run", "test-sensed-behind-live", "test-lineage-s3", "test-sensors-s3", "test-sample-s3", "test-assets-s3", "test-worker"] }
 test-data-keyed = { depends-on = ["build-shared", "test-keyed", "test-keyed-backfills", "test-keyed-sensor", "test-keyed-names"] }
 test-data = { depends-on = ["test-data-tables", "test-data-sensors", "test-data-keyed"] }
 taxi = { cmd = "scripts/mojo-build.sh -I src -I examples/taxi $DEP_INC examples/taxi/taxi.mojo -o build/taxi", depends-on = ["build-liblake"] }

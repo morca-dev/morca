@@ -510,10 +510,16 @@ EOS
     } > "$1/morca.env"
 }
 
-# lake_env: what lake = true gives an app: the warehouse settings and the
-# stack's S3 keys. Never morca's database.
+# lake_env: what lake = true gives an app: the warehouse settings, the asset
+# store (morca.assets: the bucket's assets/, as runs find it from MORCA_LOGS)
+# and the stack's S3 keys. Never morca's database.
 lake_env() {
     grep -E '^(AWS_REGION|AWS_ENDPOINT_URL_S3|MORCA_WAREHOUSE|MORCA_PUBLIC_WAREHOUSE)=' "$CONF/settings.env" || true
+    if grep -q '^MORCA_ASSETS=' "$CONF/settings.env"; then
+        grep '^MORCA_ASSETS=' "$CONF/settings.env"
+    else
+        sed -n 's|^MORCA_LOGS=\(s3://[^/]*\).*|MORCA_ASSETS=\1/assets|p' "$CONF/settings.env"
+    fi
     cat "$CONF/s3.env"
 }
 

@@ -763,6 +763,7 @@ grep -q "^config-apps run --rm --env-file $MORCA_CONF/settings.env img:hhh8888 c
 grep -qx 'CONSOLE_SEMANTIC=1' "$appenv" && grep -qx 'GREETING=hello world' "$appenv" || fail "the console's env: $(sed 's/=.*//' "$appenv" | tr '\n' ' ')"
 grep -qx 'POSTHOG_KEY=phc_app13' "$appenv" || fail "the console hasn't its secret"
 grep -qx 'MORCA_WAREHOUSE=s3://bkt/warehouse' "$appenv" && grep -q '^AWS_SECRET_ACCESS_KEY=' "$appenv" || fail "lake = true didn't give the lake"
+grep -qx 'MORCA_ASSETS=s3://bkt/assets' "$appenv" || fail "lake = true didn't give the asset store"
 grep -q 'MORCA_DATABASE_URL' "$appenv" && fail "the console has morca's database"
 [ "$(mode "$appenv")" = -rw------- ] || fail "app-console.env is $(mode "$appenv")"
 [ ! -f "$MORCA_CONF/app.env" ] || fail "the old app.env is left"

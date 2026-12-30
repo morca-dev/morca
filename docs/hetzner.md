@@ -1227,7 +1227,7 @@ memory_gb = 1                     # docker --memory (no limit without it)
 config apps`, the [overlay](#a-stacks-overlay) laid on it) and write the
 app's env file, `/etc/orca/app-<name>.env` (mode 600), from it: its `env`,
 the lake with `lake = true` (`AWS_REGION`, `AWS_ENDPOINT_URL_S3`,
-`MORCA_WAREHOUSE`, `MORCA_PUBLIC_WAREHOUSE` and `s3.env`; never morca's
+`MORCA_WAREHOUSE`, `MORCA_PUBLIC_WAREHOUSE`, `MORCA_ASSETS` and `s3.env`; never morca's
 database), each secret's value from `/etc/orca/secrets/<id>`, `PORT`, and
 `MORCA_IMAGE_BYTES` (below).
 A secret is a key `secrets/orca/<id>` in `SECRETS_FILE`, sent as the

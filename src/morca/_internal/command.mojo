@@ -47,6 +47,7 @@ from morca._internal.actions import cancel_runs, pause_pipeline
 from morca._internal.auth import add_user, remove_user, users
 from morca._internal.aws import aws_command
 from morca._internal.aws_replace import replace_control
+from morca.assets import assets_command
 from morca.civil import now
 from morca._internal.expiry import expirable, expire_argv, maintain_binary
 from morca._internal.lineage import back, forward, latest
@@ -223,6 +224,8 @@ comptime USAGE = """usage:
   morca sample --out <location>|- [--pid PID] [--match PATH] [--dirs D,...]
               [--seconds S] [--count N] [--keep N]
                                       (machine metrics, morca.sample)
+  morca assets ls | put <file or URL> | rm <hash>
+                                    (the asset store: morca.assets)
   morca lineage <dataset> [<snapshot>]
   morca rebuild <dataset> KEY[..KEY][,...]
   morca expire <dataset>|--all [--older-than 30d|12h|90m] [--keep N]
@@ -472,6 +475,9 @@ def _command(args: List[String], target: String) raises -> Int:
         if len(args) > 2 and args[2] == "replace-control":
             return replace_control(args)
         return aws_command(args)
+    if args[1] == "assets":
+        # The bucket only, no database.
+        return assets_command(args)
     if args[1] == "sample":
         return sample_main(args)
     if args[1] == "notify":

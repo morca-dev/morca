@@ -148,6 +148,8 @@ def test_pod_env_copies_the_bucket_but_never_its_keys() raises:
     assert_false("MORCA_LOGS" in values)
     _ = setenv("MORCA_LOGS", "s3://morca/logs")
     assert_true('"s3://morca/logs"' in pod_env(copied, own, ""))
+    _ = setenv("MORCA_ASSETS", "s3://morca/files")
+    assert_true('"s3://morca/files"' in pod_env(copied, own, ""))
     for n in [
         "AWS_ACCESS_KEY_ID",
         "AWS_SECRET_ACCESS_KEY",
@@ -155,6 +157,7 @@ def test_pod_env_copies_the_bucket_but_never_its_keys() raises:
         "AWS_ENDPOINT_URL_S3",
         "MORCA_WAREHOUSE",
         "MORCA_LOGS",
+        "MORCA_ASSETS",
     ]:
         _ = unsetenv(n)
 

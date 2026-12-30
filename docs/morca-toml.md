@@ -847,7 +847,7 @@ memory_gb = 1
 | `port` | integer from 1 to 65535 | none: the stack's must | Where it listens, as `PORT`. |
 | `check` | string, a path | `/` | Answers 200 once the app is ready; a new one serves only then. |
 | `env` | table of `NAME = "value"` | none | Its variables. Not `PORT`, the lake's, or a name that looks like a secret's (`PASSWORD`, `SECRET`, `TOKEN`); one line each. |
-| `lake` | boolean | `false` | `true`: the warehouse settings (`MORCA_WAREHOUSE`, `MORCA_PUBLIC_WAREHOUSE`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`) and the stack's S3 keys. |
+| `lake` | boolean | `false` | `true`: the warehouse settings (`MORCA_WAREHOUSE`, `MORCA_PUBLIC_WAREHOUSE`, `AWS_REGION`, `AWS_ENDPOINT_URL_S3`), on Hetzner the asset store (`MORCA_ASSETS`), and the stack's S3 keys. |
 | `secrets` | table of `NAME = "orca/<id>"` | none | Each secret's value as `NAME`. IDs only, never values. |
 | `memory_gb` | number over 0 | none: no limit | Its memory limit. |
 
