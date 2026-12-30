@@ -182,6 +182,9 @@ and `morca aws register` read none.
   `[defaults]` in an overlay doesn't beat a pipeline's own key in the file:
   set it in `[pipelines.<name>]`. An overlay can't remove a key; set it to
   its default (`fills = "since_registration"`, `placement = "default"`).
+  The exception is a secret this stack doesn't have: `secrets = { KIT_API_KEY
+  = "" }` takes it out, so runs start without it. A name the file doesn't have
+  there is refused.
 - **Pipelines.** An overlay can change the file's pipelines, not add one:
   a `[pipelines.<name>]` the file hasn't is refused, so a misspelt name
   fails instead of adding a pipeline. A pipeline only one stack runs is in

@@ -1,0 +1,1 @@
+- **A stack's overlay can take a secret out**: `secrets = { NAME = "" }` leaves it out of the runs of a stack that doesn't have it. (#660)

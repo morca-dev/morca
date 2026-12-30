@@ -682,6 +682,53 @@ def _load_refused(overlay: String, why: String) raises:
     raise Error("accepted: ", repr(overlay))
 
 
+def test_an_overlay_takes_a_secret_out() raises:
+    # NAME = "" in an overlay's secrets: a stack without that secret.
+    _write(
+        "build/test-config.toml",
+        """[pipelines.digest]
+secrets = { MODEL = "orca/model", KIT = "orca/kit" }
+
+[pipelines.publish]
+secrets = { KIT = "orca/kit" }
+
+[apps.console]
+port = 8080
+secrets = { MODEL = "orca/model", KIT = "orca/kit" }
+""",
+    )
+    _write(
+        "build/test-config-overlay.toml",
+        """[pipelines.digest]
+secrets = { KIT = "" }
+
+[pipelines.publish]
+secrets = { KIT = "" }
+
+[apps.console]
+secrets = { KIT = "" }
+""",
+    )
+    var f = ProjectConfig.load(
+        "build/test-config.toml", "build/test-config-overlay.toml"
+    )
+    var specs = resolve("digest", RegisterFlags(), f).secret_specs()
+    assert_equal(len(specs), 1)
+    assert_equal(specs[0], "MODEL=orca/model")
+    assert_equal(len(resolve("publish", RegisterFlags(), f).secret_specs()), 0)
+    var apps = f.apps()
+    assert_equal(len(apps[0].secrets), 1)
+    assert_equal(apps[0].secrets[0][0], "MODEL")
+    assert_false("KIT" in f.shown())
+    # One the file hasn't there is a misspelt name.
+    _load_refused(
+        '[pipelines.digest]\nsecrets = { KITT = "" }\n',
+        'overlay.toml:2: secrets: KITT = "" takes out a secret',
+    )
+    # Only an overlay's: the file itself has no use for one.
+    _refused('[pipelines.a]\nsecrets = { KIT = "" }\n', "under orca/")
+
+
 def test_a_stack_overlay() raises:
     # morca.toml with a stack's overlay laid on it (#332): a key replaces
     # the file's, a table is merged key by key, and where each value came
