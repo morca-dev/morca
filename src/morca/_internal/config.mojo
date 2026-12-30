@@ -47,8 +47,9 @@ each flag left out keeping what was registered.
 
 A stack's overlay (`MORCA_CONFIG_OVERLAY`, `--overlay`; docs/morca-toml.md)
 is laid on the file before anything is read (`TomlDoc.merge`): its values
-replace the file's, its tables are merged key by key, and a pipeline it
-names must be in the file. A value it set says so where it's shown.
+replace the file's, its tables are merged key by key, a secret it sets to
+"" is taken out, and a pipeline it names must be in the file. A value it set
+says so where it's shown.
 
 The registration keeps the file's SHA-256 and its git commit (and whether
 it had changes not committed) in `orca.pipelines.config`, with where each
@@ -451,6 +452,20 @@ def is_map_key(key: String) -> Bool:
     return key == "secrets" or key == "env"
 
 
+def _drops_secret(path: List[String], v: TomlValue) -> Bool:
+    """Whether an overlay's `v` at `path` takes a secret out: `NAME = ""` in
+    the `secrets` of `[defaults]`, a pipeline or an app."""
+    if v.kind != STRING or v.text != "":
+        return False
+    if len(path) == 3:
+        return path[0] == "defaults" and path[1] == "secrets"
+    return (
+        len(path) == 4
+        and (path[0] == "pipelines" or path[0] == "apps")
+        and path[2] == "secrets"
+    )
+
+
 struct ProjectConfig(Movable):
     """A project's `morca.toml`, read and checked, or none (`path` empty)."""
 
@@ -581,7 +596,9 @@ struct ProjectConfig(Movable):
     def apply_overlay(mut self, path: String) raises:
         """The stack's overlay at `path` laid on the file (`TomlDoc.merge`),
         and the result checked again. A pipeline the overlay names must be
-        in the file: a misspelt name would otherwise add one."""
+        in the file: a misspelt name would otherwise add one. A secret it
+        sets to "" is taken out, and must be in the file for the same
+        reason."""
         if not exists(path):
             raise Error("morca: no ", path, " (the overlay)")
         var text: String
@@ -609,8 +626,26 @@ struct ProjectConfig(Movable):
                         self.path,
                         ": an overlay changes the file's, it can't add one",
                     )
+        var dropped = List[List[String]]()
+        for e in over.entries:
+            if not _drops_secret(e.path, e.value):
+                continue
+            if not self.doc.get(e.path):
+                raise Error(
+                    path,
+                    ":",
+                    e.value.line,
+                    ": secrets: ",
+                    e.path[len(e.path) - 1],
+                    ' = "" takes out a secret ',
+                    self.path,
+                    " doesn't have there",
+                )
+            dropped.append(e.path.copy())
         for p in self.doc.merge(over):
             self._overlaid[path_key(p)] = over.get(p).value().line
+        for p in dropped:
+            self.doc.remove(p)
         self.overlay = path
         self.overlay_hash = sha256_hex(text)
         self._check()

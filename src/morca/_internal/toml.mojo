@@ -247,10 +247,16 @@ struct TomlDoc(Movable):
             set.append(e.path.copy())
         return set^
 
-    def _drop_under(mut self, path: List[String]):
-        """Removes every entry under `path` (not `path`'s own)."""
+    def remove(mut self, path: List[String]):
+        """Removes the value at `path`, with all under it."""
+        self._drop_under(path, itself=True)
+
+    def _drop_under(mut self, path: List[String], itself: Bool = False):
+        """Removes every entry under `path`, and `path`'s own if `itself`."""
         var kept = List[TomlEntry]()
         for e in self.entries:
+            if itself and path_key(e.path) == path_key(path):
+                continue
             if not _within(e.path, path):
                 kept.append(e.copy())
         self.entries = kept^
