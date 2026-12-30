@@ -32,25 +32,27 @@ MORCA_NOW=2024-01-15T00:00Z ./build/morca backfill toy 2024-02 >> "$log" 2>&1 ||
 MORCA_NOW=2024-01-15T00:00Z MORCA_TOY_CRASH=2024-02 ./build/morca scheduler >> "$log" 2>&1 &
 sched=$!
 
+# The crashed attempt's error, once its step has the same one, in one query:
+# the scheduler records the attempt before it copies the error onto the step,
+# and starts a run whose process died again as soon as its heartbeat is stale,
+# which clears the step's error until that start crashes too.
 i=0
-# Wait for the step's row too: the scheduler records the crashed attempt
-# before it copies the error onto the step, and killing it in between left
-# the step without its error (a race a fast, warm machine hits).
-until [ "$(q "SELECT count(*) FROM orca.attempts WHERE error LIKE 'crashed%'")" -gt 0 ] \
-    && [ "$(q "SELECT count(*) FROM orca.steps WHERE step = 'measure' AND partition = '2024-02' AND error LIKE 'crashed%'")" -gt 0 ]; do
-    i=$((i + 1)); [ "$i" -lt 300 ] || fail "no attempt failed with the crash"; sleep 0.1
+while :; do
+    err=$(q "SELECT a.error FROM orca.attempts a JOIN orca.steps s ON a.step = s.id
+        WHERE s.step = 'measure' AND s.partition = '2024-02'
+        AND a.error LIKE 'crashed%' AND s.error = a.error ORDER BY a.id LIMIT 1")
+    [ -z "$err" ] || break
+    i=$((i + 1))
+    [ "$i" -lt 300 ] || fail "no step has its attempt's crash: steps $(q "SELECT string_agg(id || ':' || coalesce(error, '-'), ' | ' ORDER BY id) FROM orca.steps"), attempts $(q "SELECT string_agg(id || ':' || coalesce(error, '-'), ' | ' ORDER BY id) FROM orca.attempts")"
+    sleep 0.1
 done
 kill "$sched"
 wait "$sched" 2> /dev/null || true
 sched=
 
 run=$(q "SELECT max(id) FROM orca.runs")
-err=$(q "SELECT a.error FROM orca.attempts a JOIN orca.steps s ON a.step = s.id WHERE a.error LIKE 'crashed%' ORDER BY a.id LIMIT 1")
 echo "$err" | grep -q "^crashed: .*crashing 2024-02 as asked; at measure .*toy.mojo:[0-9]" \
     || { cat "$MORCA_LOGS/toy/$run/driver.log" >> "$log"; fail "the attempt's error: $err"; }
-step_err=$(q "SELECT error FROM orca.steps WHERE run = $run AND step = 'measure' AND partition = '2024-02'")
-[ "$step_err" = "$err" ] \
-    || fail "the step's error isn't the attempt's: step has [$step_err], attempt has [$err], attempts: $(q "SELECT string_agg(a.id || ':' || coalesce(a.error, '-'), ' | ' ORDER BY a.id) FROM orca.attempts a")"
 grep -q "^--- start 1" "$MORCA_LOGS/toy/$run/driver.log" || fail "no start line in the driver log"
 grep -q "^ *#[0-9]* 0x[0-9a-f]* measure .*toy.mojo:" "$MORCA_LOGS/toy/$run/driver.log" \
     || fail "no symbolized frame in the driver log"
