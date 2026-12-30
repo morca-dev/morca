@@ -25,7 +25,7 @@ fetched.
 """
 
 import libc
-from std.os import getenv, makedirs, remove, stat
+from std.os import getenv, makedirs, remove
 from std.os.path import exists, isfile, join
 from std.time import perf_counter_ns
 
