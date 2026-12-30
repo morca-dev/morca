@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.55.0 - 2026-12-29
+
+- **Tasks in local and `control` runs can use `parallelize`**: the dista workers are the binary started
+  again, not forked, so code in `main` before `morca_main` runs in each, and `mojo run` is refused for a
+  pipeline with dista tasks. Pins dista 0.11.0. (#654)
+- **A deploy cut off halfway is finished by running it again**: `deploy.sh` registers
+  the pipelines, and `morca-stack check` fails until they are. (#652)
+- **The census's image is `ghcr.io/mojourney/census`**: `MORCA_IMAGE`'s default for
+  deploy/hetzner follows it; versions before 1.48.1 are only at the old address. (#652)
+- **Uses [flare](https://github.com/ehsanmok/flare) and [json](https://github.com/ehsanmok/json) themselves:** a project that lists `flare_mlake` and `json_mlake` must list `flare` and `json` instead, at the revisions in morca's `pixi.toml`. (#651)
+
 ## 0.54.1 - 2026-12-27
 
 - **C declarations come from `libc`.** Morca calls C through the shared [`libc`](https://github.com/magmalake/libc.mojo) package, as dista and its libraries do; a pipeline that declares the same C functions itself should call `libc` too (#647).

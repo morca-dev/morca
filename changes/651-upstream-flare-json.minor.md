@@ -1,1 +1,0 @@
-- **Uses [flare](https://github.com/ehsanmok/flare) and [json](https://github.com/ehsanmok/json) themselves:** a project that lists `flare_mlake` and `json_mlake` must list `flare` and `json` instead, at the revisions in morca's `pixi.toml`. (#651)
