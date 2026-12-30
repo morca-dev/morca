@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.0 - 2026-12-29
+
+- **`morca.assets.fetch_once`** downloads a large file, such as a model, once per stack and keeps it in the stack's bucket for later runs; `morca assets ls|put|rm` manages those files. (#657)
+
 ## 0.55.0 - 2026-12-29
 
 - **Tasks in local and `control` runs can use `parallelize`**: the dista workers are the binary started
