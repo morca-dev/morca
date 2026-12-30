@@ -44,6 +44,7 @@ comes with a minor-version note in the changelog (changes/README.md).
 | `morca.civil` | `Civil`, `now`, `parse_time`, `utc` |
 | `morca.tasks` | `Tasks`, `TaskSet`, `NoTasks`, `workers`: a step's dista tasks |
 | `morca.tables` | Iceberg from steps, through liblake: `table`, `scan`, `append`, `commit`, `ensure_table`, `find_commit`, `append_files`, `write_files`, `replace_partitions`, `load_dataset`, `table_exists`; `column_of` (a batch column's index), `strings_of` and `ints_of` (a string or integer column's values, None for a null), `concat_batches` (batches as one); `Table`, `TableScan`, `BatchReader`, `Schema`, `PartitionSpec`, `BatchBuilder`, `FileWriter`, `DataFiles` |
+| `morca.assets` | `fetch_once`: a large file such as a model, downloaded once per stack and kept in its bucket; `asset_store` |
 | `morca.rust_step` | steps written in Rust: `rust_step`, which runs a worker library and commits what it streams and the Parquet files it writes, and `RustRun` (docs/rust-workers.md) |
 | `morca.cli` | `morca_main`, the command line of a pipeline binary, and `report` |
 | `morca.command` | `morca_command`, the `morca` binary (scheduler, UI, registration) |
@@ -55,8 +56,8 @@ run), and `Grant` and `auto_count` (what a run was given, and a count of
 work sized to it). A pipeline declares sensors with `Pipeline[...,
 sensor=True]`; the sensing itself is internal.
 
-`morca.tables`, `morca.keyed` and `morca.rust_step` aren't re-exported
-from `morca`: tables load liblake (#454), and `morca.rust_step` goes
+`morca.assets`, `morca.tables`, `morca.keyed` and `morca.rust_step` aren't
+re-exported from `morca`: tables load liblake (#454), and `morca.rust_step` goes
 through it too (#474), which the `morca` binary and a pipeline without
 tables don't need.
 

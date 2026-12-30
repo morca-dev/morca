@@ -433,6 +433,7 @@ it (`src/morca/_internal/proc.mojo:41`). The others build it
 | `MORCA_DB_RETRY_SECONDS` | the operator | How long store calls for the owned run are retried; default `MORCA_STALE_SECONDS` (`src/morca/_internal/store.mojo:138-150`). |
 | `MORCA_WAREHOUSE` | inherited, copied to EC2 | The table root ([The warehouse](#the-warehouse)); `sense` needs it. |
 | `MORCA_LOGS` | inherited, copied to EC2 | Where attempt logs go, a directory or object storage ([Logs](#logs)). Without it nothing is logged to files. |
+| `MORCA_ASSETS` | inherited, copied to EC2 and kubernetes | Where `morca.assets.fetch_once` keeps the files it downloads, a directory or object storage; default `assets/` in the bucket of `MORCA_LOGS`. Mojo only. |
 | `MORCA_LOG_STAGE` | inherited | Where a log bound for object storage is written first; default `$TMPDIR/morca-logs` (`src/morca/_internal/logs.mojo:104-114`). |
 | `MORCA_IMAGE` | control (`control.mojo:209`), worker (`worker.mojo:263`), EC2, kubernetes | Recorded with the run's version (`src/morca/_cli.mojo:367`, `:404`). |
 | `MORCA_GRANT_CPUS`, `MORCA_GRANT_MEMORY_MB` | every runner, when greater than 0 (`resources.mojo:505-515`) | What this start of the run was granted. The binary sizes its own parallelism from it (`src/morca/_internal/resources.mojo:319-325`, `:518-535`). **Incidental** use; the grant is enforced outside the binary (cgroups, memory kills). |

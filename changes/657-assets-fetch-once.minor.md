@@ -1,0 +1,1 @@
+- **`morca.assets.fetch_once`** downloads a large file, such as a model, once per stack and keeps it in the stack's bucket for later runs; `morca assets ls|put|rm` manages those files. (#657)

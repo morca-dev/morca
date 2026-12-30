@@ -308,6 +308,7 @@ def bucket_vars() -> List[String]:
         "MORCA_WAREHOUSE",
         "MORCA_PUBLIC_WAREHOUSE",
         "MORCA_LOGS",
+        "MORCA_ASSETS",
     ]
 
 
@@ -317,6 +318,7 @@ def _remote_only(name: String) -> Bool:
         name == "MORCA_WAREHOUSE"
         or name == "MORCA_PUBLIC_WAREHOUSE"
         or name == "MORCA_LOGS"
+        or name == "MORCA_ASSETS"
     )
 
 
