@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.57.0 - 2026-12-30
+
+- **A stack's overlay can take a secret out**: `secrets = { NAME = "" }` leaves it out of the runs of a stack that doesn't have it. (#660)
+
 ## 0.56.0 - 2026-12-29
 
 - **`morca.assets.fetch_once`** downloads a large file, such as a model, once per stack and keeps it in the stack's bucket for later runs; `morca assets ls|put|rm` manages those files. (#657)
