@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.57.1 - 2026-12-31
+
+- **TLS to object stores comes from the [`tls`](https://github.com/magmalake/tls.mojo) package**: on Linux, a server that closes an https connection during a request is now an error, where it could end the process with `SIGPIPE`. Pins dista 0.11.1, objectstore 0.8.3 and iceberg 0.18.4; pin the same revisions in a project that lists them. (#NNN)
+
 ## 0.57.0 - 2026-12-30
 
 - **A stack's overlay can take a secret out**: `secrets = { NAME = "" }` leaves it out of the runs of a stack that doesn't have it. (#660)
