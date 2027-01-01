@@ -2,7 +2,7 @@
 
 ## 0.57.1 - 2026-12-31
 
-- **TLS to object stores comes from the [`tls`](https://github.com/magmalake/tls.mojo) package**: on Linux, a server that closes an https connection during a request is now an error, where it could end the process with `SIGPIPE`. Pins dista 0.11.1, objectstore 0.8.3 and iceberg 0.18.4; pin the same revisions in a project that lists them. (#662)
+- **TLS to object stores comes from the [`tls`](https://github.com/magmalake/tls.mojo) package**: on Linux, a server that closes an https connection during a request is now an error, where it could end the process with `SIGPIPE`. Pins dista 0.11.1, objectstore 0.8.3 and iceberg 0.18.4; pin the same revisions in a project that lists them. (#663)
 
 ## 0.57.0 - 2026-12-30
 
