@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.58.0 - 2027-01-02
+
+- **A project's CI can keep Mojo's compile cache**: `compile-cache: true` on `project-image.yml` skips compiling code that hasn't changed (#664).
+
 ## 0.57.1 - 2026-12-31
 
 - **TLS to object stores comes from the [`tls`](https://github.com/magmalake/tls.mojo) package**: on Linux, a server that closes an https connection during a request is now an error, where it could end the process with `SIGPIPE`. Pins dista 0.11.1, objectstore 0.8.3 and iceberg 0.18.4; pin the same revisions in a project that lists them. (#663)
