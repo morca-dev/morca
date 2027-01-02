@@ -731,6 +731,13 @@ when = "before"
 manual = "The console downloads its model from huggingface.co: allow outbound HTTPS."
 ```
 
+A project that keeps changelog fragments (`shelf changes`) needn't edit this
+file by hand. A PR adds its steps beside its fragment, as
+`changes/<pr>-<slug>.after.toml`, with `[[step]]` in place of
+`[[version.step]]`. `shelf changes check` refuses in CI what a deploy would,
+and `shelf changes release <version>` moves the steps here (shelf 0.11.0 or
+later).
+
 A re-run too big to queue at once goes as a fill request (#465): the
 scheduler runs it within the pipeline's fill limits (`keys_per_run`,
 `fill_max_runs`, `fill_window`), after its other runs, and goes on across
