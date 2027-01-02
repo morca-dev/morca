@@ -1,1 +1,0 @@
-- **A project's CI can keep Mojo's compile cache**: `compile-cache: true` on `project-image.yml` skips compiling code that hasn't changed (#664).
