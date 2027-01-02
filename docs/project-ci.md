@@ -99,6 +99,7 @@ sha (7 characters), the version (a tag's name without its `v`, or
 | `morca-version` | from `pixi.lock` | names the runtime image |
 | `runtime` | `ghcr.io/morca-dev/morca-runtime` | the runtime's repository |
 | `morca-repository`, `morca-ref` | `morca-dev/morca`, `v<morca-version>` | where the template comes from |
+| `compile-cache` | `false` | keep Mojo's compile cache between runs (below) |
 | `build-runtime` | `false` | build the runtime from `morca-ref` instead of pulling it |
 | `prepare`, `smoke` | | shell commands, before the build and after the tests |
 | `timeout-minutes` | `90` | |
@@ -107,6 +108,19 @@ Its outputs are `tags`, `version` and `pushed`. The runtime package must be
 public for the build to pull it without logging in. The first morca release
 with a runtime image is the first a project can pin for the template; a
 project with its own Dockerfile can call it with any.
+
+With `compile-cache`, a build whose compiled code hasn't changed takes the
+binaries from the last one. It's kept in GitHub's Actions cache, one entry
+for each commit and architecture; a pull request starts from its base
+branch's, so run the image job on `main` too. morca's Dockerfile is ready for
+it. A project's own needs the cache in a mount with this id and path, and
+nothing in the compile that changes with every commit, such as the commit in
+a `-D` define or a temporary directory's name:
+
+```dockerfile
+ENV MODULAR_CACHE_DIR=/mojo-cache
+RUN --mount=type=cache,id=mojo-cache,target=/mojo-cache mojo build ...
+```
 
 ## `project-test.yml`
 

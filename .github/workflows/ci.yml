@@ -404,6 +404,7 @@ jobs:
       morca-repository: ${{ github.repository }}
       morca-ref: ${{ github.sha }}
       build-runtime: true
+      compile-cache: true
       # The toy runs, and the image has the project's morca.toml where
       # MORCA_CONFIG says, which a bare `morca register` reads (#424), its
       # upgrade.toml, whose steps deploy.sh reads with `morca upgrade`, and

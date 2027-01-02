@@ -715,6 +715,10 @@ comptime PROJECT_DOCKERFILE: StaticString = """# The image `morca aws push` buil
 # has not, so a binary built there dies on the server with SIGILL (exit
 # 132). N1 code runs on N2, V1, V2 and Graviton. Build for something else
 # with --build-arg MOJO_TARGET_CPU=<cpu> (x86-64-v3 for linux/amd64).
+#
+# Mojo's compile cache is a BuildKit cache mount (`mojo-cache`), so a build
+# whose compiled code hasn't changed doesn't compile it again.
+# project-image.yml's `compile-cache` carries it between CI runs.
 # No default version: the error for a build without one names what's missing.
 ARG MORCA_VERSION=needs-build-arg-morca-version
 ARG MORCA_RUNTIME=ghcr.io/morca-dev/morca-runtime
@@ -730,8 +734,9 @@ RUN pixi install --locked
 # for `morca locate` with a morca-mojo from before it shipped one.
 COPY --from=runtime /opt/morca /opt/morca-runtime
 ARG MOJO_TARGET_CPU=neoverse-n1
+ENV MODULAR_CACHE_DIR=/mojo-cache
 COPY . .
-RUN mkdir -p /out/bin /out/pipelines /out/config \\
+RUN --mount=type=cache,id=mojo-cache,target=/mojo-cache mkdir -p /out/bin /out/pipelines /out/config \\
     && for c in morca.toml upgrade.toml CHANGELOG.md; do [ ! -f "$c" ] || cp "$c" "/out/config/$c" || exit 1; done \\
     && pixi run sh -c 'if [ -x "$CONDA_PREFIX/bin/morca" ]; then ours=$("$CONDA_PREFIX/bin/morca" version) || exit 1; \\
             theirs=$(LD_LIBRARY_PATH="$CONDA_PREFIX/lib:/opt/morca-runtime/lib" /opt/morca-runtime/bin/morca version 2> /dev/null) \\

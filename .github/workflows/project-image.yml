@@ -96,6 +96,10 @@ on:
         description: "Build the runtime from morca-ref on the runner instead of pulling it (morca's own CI, or a runtime not pushed yet)"
         type: boolean
         default: false
+      compile-cache:
+        description: "Keep Mojo's compile cache between runs, for a Dockerfile that has it in a cache mount with the id mojo-cache (docs/project-ci.md)"
+        type: boolean
+        default: false
       prepare:
         description: "A shell command run in the checkout before the build"
         type: string
@@ -246,6 +250,29 @@ jobs:
           docker build -f deploy/runtime.Dockerfile \
             --build-arg MOJO_TARGET_CPU=${{ matrix.cpu }} --build-arg MORCA_VERSION="$MORCA_VERSION" \
             -t "morca-runtime:$MORCA_VERSION" .
+
+      # Mojo's compile cache: the Dockerfile's `mojo-cache` mount alone, not a
+      # layer cache. Saved for each commit and restored from the newest this
+      # ref can read: a pull request reads its base branch's. The key has what
+      # makes every compile a new one, the architecture and the target CPU.
+      - name: Mojo's compile cache
+        id: compile-cache
+        if: inputs.compile-cache
+        uses: actions/cache@v4
+        with:
+          # Outside the checkout, which is the build's context.
+          path: ${{ runner.temp }}/mojo-cache
+          key: mojo-cache-${{ matrix.arch }}-${{ matrix.cpu }}-${{ github.sha }}
+          restore-keys: |
+            mojo-cache-${{ matrix.arch }}-${{ matrix.cpu }}-
+      - name: The compile cache into BuildKit
+        if: inputs.compile-cache
+        uses: reproducible-containers/buildkit-cache-dance@v3
+        with:
+          cache-map: |
+            {"${{ runner.temp }}/mojo-cache": {"target": "/mojo-cache", "id": "mojo-cache"}}
+          scratch-dir: ${{ runner.temp }}/mojo-cache-scratch
+          skip-extraction: ${{ steps.compile-cache.outputs.cache-hit }}
 
       - name: Build the image
         env:
